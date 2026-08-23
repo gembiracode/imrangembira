@@ -1,0 +1,72 @@
+import Link from "next/link";
+import Image from "next/image";
+import { getAllWorks } from "@/app/lib/works";
+
+export const metadata = {
+  title: "Works — Ali Imran",
+};
+
+const CATEGORY_COLORS: Record<string, string> = {
+  "Product Design": "bg-accent-green text-black",
+  Exhibition: "bg-amber-200 text-black",
+  Branding: "bg-indigo-200 text-black",
+  "Web Design": "bg-sky-200 text-black",
+  "UI/UX": "bg-pink-200 text-black",
+  "Mobile App": "bg-teal-200 text-black",
+};
+
+export default async function WorksPage() {
+  const works = await getAllWorks();
+
+  return (
+    <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+      <div className="bg-[#FFFBE9] px-6 py-16 md:px-section-x md:py-24">
+        <h1 className="text-4xl text-black md:text-[56px]">Selected Work</h1>
+      </div>
+
+      <div className="grid gap-6 px-6 py-16 sm:grid-cols-2 md:px-section-x">
+        {works.length === 0 && <p className="text-sm text-neutral-500">Belum ada project.</p>}
+
+        {works.map((work) => (
+          <Link key={work.id} href={`/works/${work.slug}`} className="group flex flex-col gap-4">
+            <div className="relative flex flex-col overflow-hidden rounded-2xl bg-[#F5F9FD] p-6">
+              <span
+                className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
+                  CATEGORY_COLORS[work.category] ?? "bg-neutral-200 text-black"
+                }`}
+              >
+                {work.category}
+              </span>
+
+              <div className="relative mt-6 h-64 w-full">
+                {work.cover_image_url && (
+                  <Image
+                    src={work.cover_image_url}
+                    alt={work.title}
+                    fill
+                    className="object-contain transition-transform duration-300 group-hover:scale-105"
+                  />
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {work.client?.logo_url && (
+                <div
+                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg"
+                  style={{ background: work.client.bg_color }}
+                >
+                  <Image src={work.client.logo_url} alt={work.client.name} width={24} height={24} />
+                </div>
+              )}
+              <div>
+                <p className="font-medium text-black">{work.title}</p>
+                <p className="text-sm text-neutral-500">{work.client?.name ?? "—"}</p>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </main>
+  );
+}

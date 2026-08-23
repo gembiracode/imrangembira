@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { getAllBooksWithNotes } from "@/app/lib/reading";
+
+export default async function ReadingListSection() {
+  const allBooks = await getAllBooksWithNotes();
+  const books = allBooks.filter((b) => b.reading_notes.length > 0).slice(0, 3);
+
+  return (
+    <section className="grid gap-8 px-6 pb-20 md:grid-cols-[1fr_1.7fr] md:px-section-x">
+      <h2 className="text-3xl leading-tight text-black md:text-[40px]">
+        I read this recently and have summarized it here.
+      </h2>
+
+      <ul>
+        {books.length === 0 && (
+          <li className="py-6 text-sm text-neutral-500">Belum ada bacaan.</li>
+        )}
+
+        {books.map((book) => (
+          <li key={book.id} className="border-b border-divider">
+            <Link
+              href={`/reading/${book.slug}`}
+              className="group flex items-center justify-between gap-4 py-6"
+            >
+              <span className="text-xl font-medium text-black md:text-2xl">
+                {book.title}
+              </span>
+
+              <span className="flex items-center gap-2">
+                <span className="text-sm text-black">{book.author?.name ?? "Tanpa penulis"}</span>
+                <ArrowRight
+                  size={20}
+                  className="-translate-x-1 opacity-0 transition-all duration-300 ease-out group-hover:translate-x-0 group-hover:opacity-100"
+                />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

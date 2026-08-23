@@ -1,0 +1,140 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAllWorks, getWorkBySlug } from "@/app/lib/works";
+import TimelineChart from "@/app/components/ui/TimelineChart";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateStaticParams() {
+  const works = await getAllWorks();
+  return works.map((work) => ({ slug: work.slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const work = await getWorkBySlug(slug);
+
+  return {
+    title: work ? `${work.title} — Ali Imran` : "Project tidak ditemukan",
+  };
+}
+
+export default async function WorkDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const work = await getWorkBySlug(slug);
+
+  if (!work) notFound();
+
+  return (
+    <>
+      {/* Hero full-bleed */}
+      <div className="relative left-1/2 w-screen -translate-x-1/2">
+        <div className="relative h-[420px] w-full overflow-hidden md:h-[520px]">
+          {work.hero_image_url ? (
+            <Image src={work.hero_image_url} alt={work.title} fill priority className="object-cover" />
+          ) : (
+            <div className="h-full w-full bg-neutral-900" />
+          )}
+          <div className="absolute inset-0 bg-black/30" />
+
+          <div className="absolute inset-0 mx-auto flex max-w-[1116px] flex-col justify-end px-6 py-10 md:px-section-x">
+            {work.client?.logo_url && (
+              <div
+                className="flex h-12 w-12 items-center justify-center rounded-xl"
+                style={{ background: work.client.bg_color }}
+              >
+                <Image src={work.client.logo_url} alt={work.client.name} width={28} height={28} />
+              </div>
+            )}
+            <h1 className="mt-4 text-3xl text-white md:text-[40px]">{work.title}</h1>
+            <p className="mt-2 text-sm text-white/80">
+              {work.project_year} <span className="mx-1">·</span> {work.category}
+              {work.client?.name && (
+                <>
+                  {" "}
+                  <span className="mx-1">·</span> {work.client.name}
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+        <div className="px-6 py-16 md:px-section-x">
+          <Link href="/works" className="text-sm text-muted hover:text-black">
+            ← Kembali ke Works
+          </Link>
+
+          {/* Overview */}
+          <div
+            className="prose prose-neutral mt-8 max-w-2xl text-black prose-p:text-lg prose-p:leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: work.content }}
+          />
+
+          {/* Galeri */}
+          {work.gallery_urls.length > 0 && (
+            <div className="mt-12 -mx-6 flex gap-4 overflow-x-auto rounded-2xl bg-teal-50 p-6 md:-mx-section-x md:px-section-x">
+              {work.gallery_urls.map((url, i) => (
+                <div key={i} className="relative h-72 w-40 flex-shrink-0 overflow-hidden rounded-xl">
+                  <Image src={url} alt={`${work.title} preview ${i + 1}`} fill className="object-cover" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Objective */}
+          {work.objective && (
+            <div className="mt-16 grid gap-6 md:grid-cols-[200px_1fr]">
+              <p className="text-sm font-medium text-neutral-500">Objective</p>
+              <p className="text-black">{work.objective}</p>
+            </div>
+          )}
+
+          {/* Challenge */}
+          {work.challenges.length > 0 && (
+            <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
+              <p className="text-sm font-medium text-neutral-500">The Challenge</p>
+              <div className="flex flex-col gap-8">
+                {work.challenges.map((item, i) => (
+                  <div key={i}>
+                    <p className="font-semibold text-black">{item.title}</p>
+                    <p className="mt-2 text-neutral-600">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Solution */}
+          {work.solutions.length > 0 && (
+            <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
+              <p className="text-sm font-medium text-neutral-500">The Solution</p>
+              <div className="flex flex-col gap-8">
+                {work.solutions.map((item, i) => (
+                  <div key={i}>
+                    <p className="font-semibold text-black">{item.title}</p>
+                    <p className="mt-2 text-neutral-600">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Development Process */}
+          {work.timeline.length > 0 && (
+            <div className="mt-16">
+              <h2 className="text-2xl text-black md:text-[32px]">Our Development Process</h2>
+              <div className="mt-8">
+                <TimelineChart phases={work.timeline} />
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}

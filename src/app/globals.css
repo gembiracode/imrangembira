@@ -1,26 +1,86 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+@theme {
+  /* ...token yang sudah ada, jangan dihapus... */
+  --font-heading: var(--font-playfair);
+  --font-body: "Times New Roman", Times, serif;
+
+
+  /* === WARNA DASAR (LIGHT MODE - default) === */
+  --color-background: #F5F9FD;
+  --color-foreground: #000000;
+  --color-muted: #A1A1A1;
+  --color-border: #E7EAED;
+  --color-divider: #EBF0F5;
+
+  /* === WARNA BRAND === */
+  --color-primary: #0004FF;
+  --color-accent-green: #B8FF82;
+  --color-accent-green-dark: #63D908;
+  --color-accent-green-light: #D9FFBD;
+
+  /* === WARNA KARTU STATISTIK === */
+  --color-card-red-bg: #FFF2F0;
+  --color-card-red-border: #FF9F91;
+  --color-card-red-shadow: #EB8C7E;
+
+  --color-card-yellow-bg: #FFFBF0;
+  --color-card-yellow-border: #FFD560;
+  --color-card-yellow-shadow: #E2CA87;
+
+  --color-card-purple-bg: #F3F3FF;
+  --color-card-purple-border: #C9C9FF;
+  --color-card-purple-shadow: #7373E9;
+
+  /* === WARNA KARTU PROYEK === */
+  --color-project-teal: #10A190;
+  --color-project-green: #007D2E;
+
+  /* === RADIUS === */
+  --radius-btn: 10px;
+  --radius-card: 16px;
+  --radius-frame: 24px;
+
+  /* === SPACING KHUSUS === */
+  --spacing-section-x: 114px;
+
+  /* === ANIMASI MARQUEE UNTUK LOGO CLIENT === */
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 30s linear infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* === OVERRIDE WARNA UNTUK DARK MODE === */
+.dark {
+  --color-background: #0B0B0F;
+  --color-foreground: #FFFFFF;
+  --color-muted: #9CA3AF;
+  --color-border: #27272A;
+  --color-divider: #27272A;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }

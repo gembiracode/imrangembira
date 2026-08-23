@@ -1,0 +1,123 @@
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
+import { BookCoverOnly } from "@/app/components/ui/BookCard";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateStaticParams() {
+  const books = await getAllBooksWithNotes();
+  return books.map((book) => ({ slug: book.slug }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const book = await getBookBySlug(slug);
+
+  return {
+    title: book ? `${book.title} — Ali Imran` : "Buku tidak ditemukan",
+  };
+}
+
+export default async function BookDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const book = await getBookBySlug(slug);
+
+  if (!book) {
+    notFound();
+  }
+
+  const allBooks = await getAllBooksWithNotes();
+const otherRecentBooks = allBooks
+  .filter((b) => b.id !== book.id && b.reading_notes.length > 0)
+  .slice(0, 3);
+
+  return (
+    <>
+      {/* Hero full-bleed */}
+<div className="relative left-1/2 w-screen -translate-x-1/2">
+<div className="isolate flex flex-col items-center overflow-hidden bg-accent-green py-10 md:h-[485px] md:py-20">
+  <div className="mx-auto flex w-full max-w-[1116px] flex-1 flex-col items-center justify-between gap-6 px-6 md:flex-row md:px-section-x">     <div>
+      <h1 className="text-3xl leading-tight text-black md:text-[48px]">{book.title}</h1>
+<p className="mt-3 text-lg text-neutral-700">{book.author?.name ?? "Tanpa penulis"}</p>
+    </div>
+
+    {book.cover_image_url && (
+      <div className="relative h-56 w-40 flex-shrink-0 md:h-72 md:w-52">
+        <Image
+          src={book.cover_image_url}
+          alt={book.title}
+          fill
+          className="rounded-lg object-cover shadow-xl"
+        />
+      </div>
+    )}
+    </div>
+  </div>
+</div>
+
+      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+        <div className="px-6 py-16 md:px-section-x">
+          {/* Timeline catatan baca */}
+<div className="flex flex-col divide-y divide-neutral-100">
+  {book.reading_notes.length === 0 && (
+    <p className="py-6 text-sm text-neutral-500">Belum ada catatan untuk buku ini.</p>
+  )}
+
+  {book.reading_notes.map((note) => (
+    <div key={note.id} className="relative flex items-start gap-24 py-10 first:pt-0">
+  <div className="absolute -left-6 mt-1.5 h-6 w-20 flex-shrink-0 bg-accent-green md:-left-section-x" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between text-sm text-neutral-400">
+          <span>{formatRelativeTime(note.created_at)}</span>
+          <span>{formatReadingPosition(note)}</span>
+        </div>
+        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[20px]">
+          {note.content}
+        </p>
+      </div>
+    </div>
+  ))}
+</div>
+
+          {/* Buku lain yang baru dibaca */}
+{otherRecentBooks.length > 0 && (
+  <div className="mt-16 border-t border-neutral-100 pt-16">
+    <h2 className="text-2xl text-black md:text-[32px]">The last time I came across this!</h2>
+    <div className="mt-8 flex flex-wrap gap-6">
+      {otherRecentBooks.map((otherBook) => (
+        <Link key={otherBook.id} href={`/reading/${otherBook.slug}`} className="w-[274.67px]">
+          <div
+            className="flex flex-row items-center justify-center"
+            style={{
+              width: "274.67px",
+              height: "274.67px",
+              background: "#F5F9FD",
+              boxShadow: "0px 4px 0px #D6E4F2",
+              borderRadius: "16px",
+            }}
+          >
+            <BookCoverOnly
+              title={otherBook.title}
+              cover={otherBook.cover_image_url ?? "/images/image-blog/blog-thumb-1.png"}
+            />
+          </div>
+
+          <p className="mt-4 text-lg font-medium text-black">{otherBook.title}</p>
+          <p className="mt-1 text-sm text-neutral-500">
+            {otherBook.author?.name ?? "Tanpa penulis"} <span className="mx-1">|</span>{" "}
+            {getBookStatus(otherBook)}
+          </p>
+        </Link>
+      ))}
+    </div>
+  </div>
+)}
+        </div>
+      </main>
+    </>
+  );
+}
