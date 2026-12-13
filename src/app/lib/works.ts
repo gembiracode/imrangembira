@@ -1,4 +1,5 @@
-import { createPublicClient } from "@/app/lib/supabase/public";
+import { clients } from "@/app/data/clients";
+import { works } from "@/app/data/works";
 
 export type Client = {
   id: string;
@@ -43,48 +44,26 @@ export function slugify(title: string) {
     .replace(/\s+/g, "-");
 }
 
+// Project and client counts shown on the home page (from the CV, not the number of entries above).
+export const PROJECT_COUNT = 48;
+export const CLIENT_COUNT = 36;
+
 export async function getAllClients(): Promise<Client[]> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase.from("clients").select("*").order("name", { ascending: true });
-
-  if (error) {
-    console.error("Gagal memuat clients:", error.message);
-    return [];
-  }
-
-  return data ?? [];
+  return [...clients].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllWorks(): Promise<Work[]> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("works")
-    .select("*, client:clients(*)")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Gagal memuat works:", error.message);
-    return [];
-  }
-
-  return (data ?? []) as Work[];
+  return works;
 }
 
 export async function getWorkBySlug(slug: string): Promise<Work | null> {
-  const supabase = createPublicClient();
-  const { data } = await supabase.from("works").select("*, client:clients(*)").eq("slug", slug).single();
-
-  return data as Work | null;
+  return works.find((w) => w.slug === slug) ?? null;
 }
 
 export async function getWorksCount(): Promise<number> {
-  const supabase = createPublicClient();
-  const { count } = await supabase.from("works").select("*", { count: "exact", head: true });
-  return count ?? 0;
+  return PROJECT_COUNT;
 }
 
 export async function getClientsCount(): Promise<number> {
-  const supabase = createPublicClient();
-  const { count } = await supabase.from("clients").select("*", { count: "exact", head: true });
-  return count ?? 0;
+  return CLIENT_COUNT;
 }

@@ -1,4 +1,4 @@
-import { createPublicClient } from "@/app/lib/supabase/public";
+import { authors, books } from "@/app/data/reading";
 
 export type Author = {
   id: string;
@@ -38,65 +38,36 @@ export function slugifyBook(title: string) {
     .replace(/\s+/g, "-");
 }
 
+const byNewestNote = (a: ReadingNote, b: ReadingNote) =>
+  new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+
+function withSortedNotes(book: BookWithNotes): BookWithNotes {
+  return { ...book, reading_notes: [...book.reading_notes].sort(byNewestNote) };
+}
+
 export async function getAllAuthors(): Promise<Author[]> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase.from("authors").select("*").order("name", { ascending: true });
-
-  if (error) {
-    console.error("Gagal memuat authors:", error.message);
-    return [];
-  }
-
-  return data ?? [];
+  return [...authors].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllBooksWithNotes(): Promise<BookWithNotes[]> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("books")
-    .select("*, author:authors(*), reading_notes(*)")
-    .order("created_at", { ascending: false });
+  const sorted = books.map(withSortedNotes);
 
-  if (error) {
-    console.error("Gagal memuat books:", error.message);
-    return [];
-  }
-
-  const books = (data ?? []) as BookWithNotes[];
-
-  books.forEach((book) => {
-    book.reading_notes.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-  });
-
-  books.sort((a, b) => {
+  sorted.sort((a, b) => {
     const aLatest = a.reading_notes[0]?.created_at ?? a.created_at;
     const bLatest = b.reading_notes[0]?.created_at ?? b.created_at;
     return new Date(bLatest).getTime() - new Date(aLatest).getTime();
   });
 
-  return books;
+  return sorted;
 }
 
 export async function getBookBySlug(slug: string): Promise<BookWithNotes | null> {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("books")
-    .select("*, author:authors(*), reading_notes(*)")
-    .eq("slug", slug)
-    .single();
-
-  if (!data) return null;
-
-  const book = data as BookWithNotes;
-  book.reading_notes.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-
-  return book;
+  const book = books.find((b) => b.slug === slug);
+  return book ? withSortedNotes(book) : null;
 }
 
 export async function getBooksCount(): Promise<number> {
-  const supabase = createPublicClient();
-  const { count } = await supabase.from("books").select("*", { count: "exact", head: true });
-  return count ?? 0;
+  return books.length;
 }
 
 export function getLatestNote(book: BookWithNotes): ReadingNote | null {
