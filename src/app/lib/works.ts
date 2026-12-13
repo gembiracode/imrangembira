@@ -45,8 +45,8 @@ export function slugify(title: string) {
 }
 
 // Project and client counts shown on the home page (from the CV, not the number of entries above).
-export const PROJECT_COUNT = 48;
-export const CLIENT_COUNT = 36;
+export const PROJECT_COUNT = 55;
+export const CLIENT_COUNT = 30;
 
 export async function getAllClients(): Promise<Client[]> {
   return [...clients].sort((a, b) => a.name.localeCompare(b.name));
