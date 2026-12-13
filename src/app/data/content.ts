@@ -162,6 +162,19 @@ export const profileInfo = {
 
 export const skillCategories: SkillCategory[] = [
   {
+    title: "AI Design Engineering",
+    description:
+      "I design AI features and build them into real products. With Claude Code I take a design from Figma to a production frontend, so engineering teams can focus on the backend and products ship faster.",
+    tags: [
+      "Claude Code",
+      "AI-Assisted Development",
+      "AI Feature UX",
+      "Rapid Prototyping",
+      "Design to Code",
+      "Frontend Development",
+    ],
+  },
+  {
     title: "Product Design",
     description:
       "I design digital products by combining user needs, business goals, and technology into clear and meaningful experiences. I focus on creating interfaces that are intuitive, consistent, scalable, and easy to use.",
@@ -200,13 +213,13 @@ export const skillCategories: SkillCategory[] = [
   {
     title: "Branding & Graphic Design",
     description:
-      "I design digital products by combining user needs, business goals, and technology into clear and meaningful experiences. I focus on creating interfaces that are intuitive, consistent, scalable, and easy to use.",
+      "I build visual identities and marketing materials that keep a brand consistent across every touchpoint, from logo and guidelines to campaign and social media assets.",
     tags: ["Brand Strategy", "Marketing Collateral", "Social Media Design", "Graphic Design", "Visual Identity", "Logo Design"],
   },
   {
     title: "Editor & Videographer",
     description:
-      "I design digital products by combining user needs, business goals, and technology into clear and meaningful experiences. I focus on creating interfaces that are intuitive, consistent, scalable, and easy to use.",
+      "I produce and edit product videos and social content, using motion and storytelling to explain what a product does and why it matters.",
     tags: ["Video Editing", "Motion Graphics", "Product Videos", "Social Media Content", "Visual Storytelling", "Content Production", "Creative Direction"],
   },
 ];
