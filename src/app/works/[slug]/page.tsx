@@ -51,7 +51,12 @@ export default async function WorkDetailPage({ params }: Props) {
             )}
             <h1 className="mt-4 text-3xl text-white md:text-[40px]">{work.title}</h1>
             <p className="mt-2 text-sm text-white/80">
-              {work.project_year} <span className="mx-1">·</span> {work.category}
+              {work.project_year && (
+                <>
+                  {work.project_year} <span className="mx-1">·</span>{" "}
+                </>
+              )}
+              {work.category}
               {work.client?.name && (
                 <>
                   {" "}

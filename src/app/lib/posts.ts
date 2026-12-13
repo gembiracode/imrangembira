@@ -1,4 +1,4 @@
-import { createPublicClient } from "@/app/lib/supabase/public";
+import { posts } from "@/app/data/posts";
 
 export type Post = {
   id: string;
@@ -23,61 +23,23 @@ export function slugify(title: string) {
     .replace(/\s+/g, "-");
 }
 
+const byNewest = (a: Post, b: Post) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime();
+
 export async function getAllPosts(): Promise<Post[]> {
-  const supabase = createPublicClient();
-  const { data, error } = await supabase
-    .from("posts")
-    .select("*")
-    .order("published_at", { ascending: false });
-
-  if (error) {
-    console.error("Gagal memuat posts:", error.message);
-    return [];
-  }
-
-  return data ?? [];
+  return [...posts].sort(byNewest);
 }
 
 export async function getPostBySlug(slug: string): Promise<Post | null> {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("slug", slug)
-    .single();
-
-  return data;
+  return posts.find((p) => p.slug === slug) ?? null;
 }
 
 export async function getRelatedPosts(currentPost: Post, limit = 2): Promise<Post[]> {
-  const supabase = createPublicClient();
-
-  const { data } = await supabase
-    .from("posts")
-    .select("*")
-    .eq("category", currentPost.category)
-    .neq("id", currentPost.id)
-    .order("published_at", { ascending: false })
-    .limit(limit);
-
-  if (data && data.length > 0) return data;
-
+  const others = (await getAllPosts()).filter((p) => p.id !== currentPost.id);
+  const sameCategory = others.filter((p) => p.category === currentPost.category);
   // Fallback: kalau tidak ada post lain di kategori yang sama, ambil post terbaru lainnya
-  const { data: fallback } = await supabase
-    .from("posts")
-    .select("*")
-    .neq("id", currentPost.id)
-    .order("published_at", { ascending: false })
-    .limit(limit);
-
-  return fallback ?? [];
+  return (sameCategory.length > 0 ? sameCategory : others).slice(0, limit);
 }
 
 export async function getPostsCount(): Promise<number> {
-  const supabase = createPublicClient();
-  const { count } = await supabase
-    .from("posts")
-    .select("*", { count: "exact", head: true });
-
-  return count ?? 0;
+  return posts.length;
 }

@@ -9,10 +9,6 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "wyetlovruyockpfsauor.supabase.co",
-      },
-      {
-        protocol: "https",
         hostname: "covers.openlibrary.org",
       },
     ],

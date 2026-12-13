@@ -14,8 +14,8 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
-  title: "Ali Imran — Web Designer & Writer",
-  description: "Personal portfolio site of Ali Imran",
+  title: "Ali Imran — AI Design Engineer",
+  description: "Ali Imran is an AI Design Engineer who designs in Figma and ships product frontends with code and AI. 5+ years, SaaS, LMS and AI products.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

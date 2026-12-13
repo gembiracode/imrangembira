@@ -20,7 +20,7 @@ export default async function HeroSection() {
 
       <div className="relative z-10 flex flex-col gap-8">
         <div className="flex flex-wrap gap-2">
-          <Button variant="primary">Get in Touch</Button>
+          <Button variant="primary" href="mailto:sapa@imrangembira.com">Get in Touch</Button>
           <Button variant="outline" icon={<Download size={16} />}>
             Download CV
           </Button>
@@ -31,7 +31,7 @@ export default async function HeroSection() {
           <span className="whitespace-nowrap">
             I'm <span className="text-primary">Ali Imran</span>
           </span>{" "}
-          — a Web Designer and Writer. It's a pleasure to meet you.
+          — an AI Design Engineer who designs in Figma and ships with code and AI. It's a pleasure to meet you.
         </h1>
       </div>
 
