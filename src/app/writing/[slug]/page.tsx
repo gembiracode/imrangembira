@@ -7,6 +7,9 @@ import TableOfContents from "@/app/components/ui/TableOfContents";
 import RelatedPostsList from "@/app/components/ui/RelatedPostsList";
 import ShareButtons from "@/app/components/ui/ShareButtons";
 
+// Re-read content from the Google Sheet at most every 5 minutes.
+export const revalidate = 300;
+
 type Props = {
   params: Promise<{ slug: string }>;
 };

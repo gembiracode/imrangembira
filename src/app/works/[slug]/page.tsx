@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { getAllWorks, getWorkBySlug } from "@/app/lib/works";
 import TimelineChart from "@/app/components/ui/TimelineChart";
 
+// Re-read content from the Google Sheet at most every 5 minutes.
+export const revalidate = 300;
+
 type Props = {
   params: Promise<{ slug: string }>;
 };

@@ -1,5 +1,6 @@
 import { clients } from "@/app/data/clients";
 import { works } from "@/app/data/works";
+import { fetchSheetTab, isShown, orNull, parseItems, textToHtml, toImageUrl, toNumber } from "@/app/lib/sheet";
 
 export type Client = {
   id: string;
@@ -44,26 +45,83 @@ export function slugify(title: string) {
     .replace(/\s+/g, "-");
 }
 
-// Project and client counts shown on the home page (from the CV, not the number of entries above).
+// Fallback counts, used when the sheet's Settings tab can't be read.
 export const PROJECT_COUNT = 45;
 export const CLIENT_COUNT = 24;
 
+// Clients: from the sheet's Clients tab, else the local data file.
+async function loadClients(): Promise<Client[]> {
+  const rows = await fetchSheetTab("Clients");
+  if (rows === null) return clients;
+  return rows
+    .filter((r) => r.name && isShown(r.show))
+    .map((r, i) => ({
+      id: `client-${i + 1}`,
+      name: r.name,
+      logo_url: toImageUrl(r.logo_url) ?? "",
+      bg_color: r.bg_color || "#FFFFFF",
+      website_url: orNull(r.website_url),
+      created_at: "2026-01-01",
+    }))
+    .filter((c) => c.logo_url !== "");
+}
+
+// Projects: from the sheet's Projects tab (sorted by "order"), else the local data file.
+async function loadWorks(): Promise<Work[]> {
+  const rows = await fetchSheetTab("Projects");
+  if (rows === null) return works;
+  const allClients = await loadClients();
+  return rows
+    .filter((r) => r.slug && r.title && isShown(r.show))
+    .sort((a, b) => toNumber(a.order, 999) - toNumber(b.order, 999))
+    .map((r) => {
+      const client = allClients.find((c) => c.name === r.client) ?? null;
+      return {
+        id: `work-${r.slug}`,
+        client_id: client?.id ?? null,
+        client,
+        title: r.title,
+        slug: r.slug,
+        description: r.description ?? "",
+        content: textToHtml(r.content),
+        cover_image_url: toImageUrl(r.cover_image_url),
+        hero_image_url: null,
+        category: r.category ?? "",
+        project_year: r.year ?? "",
+        bg_color: r.bg_color || "#0004FF",
+        objective: orNull(r.objective),
+        challenges: parseItems(r.challenges),
+        solutions: parseItems(r.solutions),
+        timeline: [],
+        gallery_urls: [],
+        created_at: "2026-01-01",
+        updated_at: "2026-01-01",
+      };
+    });
+}
+
+async function loadSetting(key: string, fallback: number): Promise<number> {
+  const rows = await fetchSheetTab("Settings");
+  const row = rows?.find((r) => r.key === key);
+  return row ? toNumber(row.value, fallback) : fallback;
+}
+
 export async function getAllClients(): Promise<Client[]> {
-  return [...clients].sort((a, b) => a.name.localeCompare(b.name));
+  return [...(await loadClients())].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllWorks(): Promise<Work[]> {
-  return works;
+  return loadWorks();
 }
 
 export async function getWorkBySlug(slug: string): Promise<Work | null> {
-  return works.find((w) => w.slug === slug) ?? null;
+  return (await loadWorks()).find((w) => w.slug === slug) ?? null;
 }
 
 export async function getWorksCount(): Promise<number> {
-  return PROJECT_COUNT;
+  return loadSetting("project_count", PROJECT_COUNT);
 }
 
 export async function getClientsCount(): Promise<number> {
-  return CLIENT_COUNT;
+  return loadSetting("client_count", CLIENT_COUNT);
 }

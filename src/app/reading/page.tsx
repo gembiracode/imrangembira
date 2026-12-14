@@ -9,6 +9,9 @@ import {
 } from "@/app/lib/reading";
 import BookCard, { BookCoverOnly } from "@/app/components/ui/BookCard";
 
+// Re-read content from the Google Sheet at most every 5 minutes.
+export const revalidate = 300;
+
 export const metadata = {
   title: "Reading — Ali Imran",
 };
