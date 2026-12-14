@@ -12,4 +12,5 @@ export const ALLOWED_IMAGE_HOSTS = [
   "images.unsplash.com",
   "covers.openlibrary.org",
   "lh3.googleusercontent.com",
+  "figma-alpha-api.s3.us-west-2.amazonaws.com",
 ];

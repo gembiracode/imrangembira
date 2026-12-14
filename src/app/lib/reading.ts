@@ -1,5 +1,5 @@
 import { authors, books } from "@/app/data/reading";
-import { fetchSheetTab, isShown, orNull, toImageUrl, toIsoDate, toNumber } from "@/app/lib/sheet";
+import { fetchSheetTab, isShown, orNull, resolveImageUrl, toIsoDate, toNumber } from "@/app/lib/sheet";
 
 export type Author = {
   id: string;
@@ -50,9 +50,9 @@ function withSortedNotes(book: BookWithNotes): BookWithNotes {
 async function loadBooks(): Promise<BookWithNotes[]> {
   const [bookRows, noteRows] = await Promise.all([fetchSheetTab("Books"), fetchSheetTab("Notes")]);
   if (bookRows === null) return books;
-  return bookRows
-    .filter((r) => r.slug && r.title && isShown(r.show))
-    .map((r) => {
+  const visible = bookRows.filter((r) => r.slug && r.title && isShown(r.show));
+  const covers = await Promise.all(visible.map((r) => resolveImageUrl(r.cover_image_url)));
+  return visible.map((r, idx) => {
       const authorName = orNull(r.author);
       const author: Author | null = authorName
         ? { id: `author-${r.slug}`, name: authorName, created_at: "2026-01-01" }
@@ -73,7 +73,7 @@ async function loadBooks(): Promise<BookWithNotes[]> {
         slug: r.slug,
         author_id: author?.id ?? null,
         author,
-        cover_image_url: toImageUrl(r.cover_image_url),
+        cover_image_url: covers[idx],
         finished_at: toIsoDate(r.finished_at),
         created_at: "2026-01-01",
         reading_notes,

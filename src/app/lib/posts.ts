@@ -1,6 +1,6 @@
 import { posts } from "@/app/data/posts";
 import { fetchDocHtml } from "@/app/lib/google-doc";
-import { fetchSheetTab, isShown, orNull, toImageUrl, toIsoDate } from "@/app/lib/sheet";
+import { fetchSheetTab, isShown, orNull, resolveImageUrl, toIsoDate } from "@/app/lib/sheet";
 
 export type Post = {
   id: string;
@@ -34,9 +34,9 @@ type SheetPost = Post & { doc_url: string | null };
 async function loadPosts(): Promise<SheetPost[]> {
   const rows = await fetchSheetTab("Articles");
   if (rows === null) return posts.map((p) => ({ ...p, doc_url: null }));
-  return rows
-    .filter((r) => r.slug && r.title && isShown(r.show))
-    .map((r) => {
+  const visible = rows.filter((r) => r.slug && r.title && isShown(r.show));
+  const images = await Promise.all(visible.map((r) => resolveImageUrl(r.image_url)));
+  return visible.map((r, i) => {
       const date = toIsoDate(r.published_at) ?? "2026-01-01";
       return {
         id: `post-${r.slug}`,
@@ -44,7 +44,7 @@ async function loadPosts(): Promise<SheetPost[]> {
         slug: r.slug,
         excerpt: r.excerpt ?? "",
         content: "",
-        image_url: toImageUrl(r.image_url),
+        image_url: images[i],
         image_credit_name: orNull(r.image_credit_name),
         image_credit_url: orNull(r.image_credit_url),
         category: r.category ?? "",

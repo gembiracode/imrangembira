@@ -98,6 +98,37 @@ export function toIsoDate(value: string | undefined): string | null {
   return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
 }
 
+const FIGMA_IMAGE_HOST = "figma-alpha-api.s3.us-west-2.amazonaws.com";
+
+// A Figma frame link (figma.com/design/<file>/...?node-id=1-2) → PNG of that frame.
+// Needs FIGMA_TOKEN (a Figma personal access token with file read access) in the environment.
+async function figmaFrameImage(link: string): Promise<string | null> {
+  const m = link.match(/figma\.com\/(?:design|file)\/([\w-]+)\/[^?]*\?(?:[^#]*&)?node-id=([\d]+[-:][\d]+)/);
+  const token = process.env.FIGMA_TOKEN;
+  if (!m || !token) return null;
+  const [, fileKey, rawNode] = m;
+  const nodeId = rawNode.replace("-", ":");
+  try {
+    const res = await fetch(
+      `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(nodeId)}&format=png&scale=2`,
+      { headers: { "X-Figma-Token": token }, next: { revalidate: CONTENT_REVALIDATE_SECONDS } },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { images?: Record<string, string | null> };
+    const url = data.images?.[nodeId];
+    return url && new URL(url).hostname === FIGMA_IMAGE_HOST ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+// Like toImageUrl, and also accepts a Figma frame link.
+export async function resolveImageUrl(value: string | undefined): Promise<string | null> {
+  const v = orNull(value);
+  if (v && /figma\.com\/(design|file)\//.test(v)) return figmaFrameImage(v);
+  return toImageUrl(v ?? undefined);
+}
+
 // Google Drive share links become a direct image URL; other hosts must be allowed.
 export function toImageUrl(value: string | undefined): string | null {
   const v = orNull(value);

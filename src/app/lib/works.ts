@@ -1,6 +1,6 @@
 import { clients } from "@/app/data/clients";
 import { works } from "@/app/data/works";
-import { fetchSheetTab, isShown, orNull, parseItems, textToHtml, toImageUrl, toNumber } from "@/app/lib/sheet";
+import { fetchSheetTab, isShown, orNull, parseItems, resolveImageUrl, textToHtml, toImageUrl, toNumber } from "@/app/lib/sheet";
 
 export type Client = {
   id: string;
@@ -71,10 +71,11 @@ async function loadWorks(): Promise<Work[]> {
   const rows = await fetchSheetTab("Projects");
   if (rows === null) return works;
   const allClients = await loadClients();
-  return rows
+  const visible = rows
     .filter((r) => r.slug && r.title && isShown(r.show))
-    .sort((a, b) => toNumber(a.order, 999) - toNumber(b.order, 999))
-    .map((r) => {
+    .sort((a, b) => toNumber(a.order, 999) - toNumber(b.order, 999));
+  const covers = await Promise.all(visible.map((r) => resolveImageUrl(r.cover_image_url)));
+  return visible.map((r, i) => {
       const client = allClients.find((c) => c.name === r.client) ?? null;
       return {
         id: `work-${r.slug}`,
@@ -84,7 +85,7 @@ async function loadWorks(): Promise<Work[]> {
         slug: r.slug,
         description: r.description ?? "",
         content: textToHtml(r.content),
-        cover_image_url: toImageUrl(r.cover_image_url),
+        cover_image_url: covers[i],
         hero_image_url: null,
         category: r.category ?? "",
         project_year: r.year ?? "",
