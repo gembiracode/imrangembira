@@ -1,0 +1,61 @@
+import sanitizeHtml from "sanitize-html";
+import { CONTENT_REVALIDATE_SECONDS } from "@/app/data/config";
+
+export function docIdFromUrl(url: string | null | undefined): string | null {
+  const m = (url ?? "").match(/docs\.google\.com\/document\/d\/([\w-]+)/);
+  return m ? m[1] : null;
+}
+
+// Google wraps links as https://www.google.com/url?q=<real>&sa=...; unwrap them.
+function unwrapGoogleLink(href: string): string {
+  try {
+    const url = new URL(href);
+    if (url.hostname.endsWith("google.com") && url.pathname === "/url") {
+      return url.searchParams.get("q") ?? href;
+    }
+  } catch {
+    // relative or malformed link: keep as is
+  }
+  return href;
+}
+
+// Fetch a Google Doc (shared as "Anyone with the link") and turn it into clean article HTML.
+export async function fetchDocHtml(docUrl: string | null | undefined): Promise<string | null> {
+  const id = docIdFromUrl(docUrl);
+  if (!id) return null;
+
+  try {
+    const res = await fetch(`https://docs.google.com/document/d/${id}/export?format=html`, {
+      next: { revalidate: CONTENT_REVALIDATE_SECONDS },
+    });
+    if (!res.ok || !(res.headers.get("content-type") ?? "").includes("text/html")) return null;
+    let html = await res.text();
+
+    const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+    html = body ? body[1] : html;
+
+    // Google exports bold/italic as styled spans: keep them as real tags.
+    html = html
+      .replace(/<span[^>]*style="[^"]*font-weight:\s*700[^"]*"[^>]*>([\s\S]*?)<\/span>/gi, "<strong>$1</strong>")
+      .replace(/<span[^>]*style="[^"]*font-style:\s*italic[^"]*"[^>]*>([\s\S]*?)<\/span>/gi, "<em>$1</em>");
+
+    const clean = sanitizeHtml(html, {
+      allowedTags: ["h2", "h3", "h4", "p", "br", "ul", "ol", "li", "strong", "em", "a", "blockquote", "img", "hr"],
+      allowedAttributes: { a: ["href"], img: ["src", "alt"] },
+      allowedSchemes: ["https", "http", "mailto"],
+      transformTags: {
+        h1: "h2",
+        a: (tagName, attribs) => ({
+          tagName,
+          attribs: { href: unwrapGoogleLink(attribs.href ?? "") },
+        }),
+      },
+      exclusiveFilter: (frame) => frame.tag === "p" && !frame.text.trim() && !frame.mediaChildren.length,
+    });
+
+    // The rest of the site expects plain <h2>…</h2> for the table of contents.
+    return clean.replace(/<h2>\s*/g, "<h2>").trim();
+  } catch {
+    return null;
+  }
+}

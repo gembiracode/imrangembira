@@ -2,6 +2,9 @@ import WritingHero from "@/app/components/sections/WritingHero";
 import WritingContent from "@/app/components/sections/WritingContent";
 import { getAllPosts } from "@/app/lib/posts";
 
+// Re-read content from the Google Sheet at most every 5 minutes.
+export const revalidate = 300;
+
 export const metadata = {
   title: "Writing — Ali Imran",
 };

@@ -2,6 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { getAllWorks } from "@/app/lib/works";
 
+// Re-read content from the Google Sheet at most every 5 minutes.
+export const revalidate = 300;
+
 export const metadata = {
   title: "Works — Ali Imran",
 };

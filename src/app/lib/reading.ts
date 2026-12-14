@@ -1,4 +1,5 @@
 import { authors, books } from "@/app/data/reading";
+import { fetchSheetTab, isShown, orNull, resolveImageUrl, toIsoDate, toNumber } from "@/app/lib/sheet";
 
 export type Author = {
   id: string;
@@ -45,12 +46,48 @@ function withSortedNotes(book: BookWithNotes): BookWithNotes {
   return { ...book, reading_notes: [...book.reading_notes].sort(byNewestNote) };
 }
 
+// Books and reading notes: from the sheet's Books and Notes tabs, else the local data file.
+async function loadBooks(): Promise<BookWithNotes[]> {
+  const [bookRows, noteRows] = await Promise.all([fetchSheetTab("Books"), fetchSheetTab("Notes")]);
+  if (bookRows === null) return books;
+  const visible = bookRows.filter((r) => r.slug && r.title && isShown(r.show));
+  const covers = await Promise.all(visible.map((r) => resolveImageUrl(r.cover_image_url)));
+  return visible.map((r, idx) => {
+      const authorName = orNull(r.author);
+      const author: Author | null = authorName
+        ? { id: `author-${r.slug}`, name: authorName, created_at: "2026-01-01" }
+        : null;
+      const reading_notes: ReadingNote[] = (noteRows ?? [])
+        .filter((n) => n.book_slug === r.slug && n.content)
+        .map((n, i) => ({
+          id: `note-${r.slug}-${i + 1}`,
+          book_id: `book-${r.slug}`,
+          content: n.content,
+          page_number: toNumber(n.page, 0),
+          chapter: orNull(n.chapter),
+          created_at: toIsoDate(n.date) ?? "2026-01-01",
+        }));
+      return {
+        id: `book-${r.slug}`,
+        title: r.title,
+        slug: r.slug,
+        author_id: author?.id ?? null,
+        author,
+        cover_image_url: covers[idx],
+        finished_at: toIsoDate(r.finished_at),
+        created_at: "2026-01-01",
+        reading_notes,
+      };
+    });
+}
+
 export async function getAllAuthors(): Promise<Author[]> {
-  return [...authors].sort((a, b) => a.name.localeCompare(b.name));
+  const list = (await loadBooks()).flatMap((b) => (b.author ? [b.author] : []));
+  return (list.length ? list : authors).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllBooksWithNotes(): Promise<BookWithNotes[]> {
-  const sorted = books.map(withSortedNotes);
+  const sorted = (await loadBooks()).map(withSortedNotes);
 
   sorted.sort((a, b) => {
     const aLatest = a.reading_notes[0]?.created_at ?? a.created_at;
@@ -62,12 +99,12 @@ export async function getAllBooksWithNotes(): Promise<BookWithNotes[]> {
 }
 
 export async function getBookBySlug(slug: string): Promise<BookWithNotes | null> {
-  const book = books.find((b) => b.slug === slug);
+  const book = (await loadBooks()).find((b) => b.slug === slug);
   return book ? withSortedNotes(book) : null;
 }
 
 export async function getBooksCount(): Promise<number> {
-  return books.length;
+  return (await loadBooks()).length;
 }
 
 export function getLatestNote(book: BookWithNotes): ReadingNote | null {

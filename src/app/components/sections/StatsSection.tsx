@@ -12,7 +12,7 @@ export default async function StatsSection() {
 
   const labels: Record<string, string> = {
     years: `${YEARS_OF_EXPERIENCE} Years`,
-    project: `${projectCount} ${projectCount === 1 ? "Project" : "Projects"}`,
+    project: `${projectCount} Projects`,
     client: `${clientCount} ${clientCount === 1 ? "Client" : "Clients"}`,
   };
 

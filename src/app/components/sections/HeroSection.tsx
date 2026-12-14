@@ -21,7 +21,7 @@ export default async function HeroSection() {
       <div className="relative z-10 flex flex-col gap-8">
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" href="mailto:sapa@imrangembira.com">Get in Touch</Button>
-          <Button variant="outline" icon={<Download size={16} />}>
+          <Button variant="outline" href="/cv/ali-imran.pdf" icon={<Download size={16} />}>
             Download CV
           </Button>
         </div>

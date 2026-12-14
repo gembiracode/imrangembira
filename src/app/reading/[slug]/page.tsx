@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
 import { BookCoverOnly } from "@/app/components/ui/BookCard";
 
+// Re-read content from the Google Sheet at most every 5 minutes.
+export const revalidate = 300;
+
 type Props = {
   params: Promise<{ slug: string }>;
 };
