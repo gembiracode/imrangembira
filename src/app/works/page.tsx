@@ -31,8 +31,11 @@ export default async function WorksPage() {
         {works.length === 0 && <p className="text-sm text-neutral-500">Belum ada project.</p>}
 
         {works.map((work) => (
-          <Link key={work.id} href={`/works/${work.slug}`} className="group flex flex-col gap-4">
-            <div className="relative flex flex-col overflow-hidden rounded-2xl bg-[#F5F9FD] p-6">
+          <Link key={work.id} href={`/works/${work.slug}`} className="flex flex-col gap-4">
+            <div
+              className="relative flex flex-col overflow-hidden rounded-2xl pl-6 pt-6"
+              style={{ background: work.bg_color ?? "#F5F9FD" }}
+            >
               <span
                 className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
                   CATEGORY_COLORS[work.category] ?? "bg-neutral-200 text-black"
@@ -41,13 +44,15 @@ export default async function WorksPage() {
                 {work.category}
               </span>
 
-              <div className="relative mt-6 h-64 w-full">
+              {/* Thumbnail sits flush against the card's right and bottom edges. */}
+              <div className="relative mt-6 h-64 w-full overflow-hidden rounded-tl-[24px]">
                 {work.cover_image_url && (
                   <Image
                     src={work.cover_image_url}
                     alt={work.title}
                     fill
-                    className="object-contain transition-transform duration-300 group-hover:scale-105"
+                    sizes="(min-width: 640px) 50vw, 100vw"
+                    className="object-cover object-left-top"
                   />
                 )}
               </div>
