@@ -1,5 +1,5 @@
 import { authors, books } from "@/app/data/reading";
-import { fetchSheetTab, isShown, orNull, resolveImageUrl, toIsoDate, toNumber } from "@/app/lib/sheet";
+import { fetchSheetTab, isShown, orNull, resolveImageUrls, toIsoDate, toNumber } from "@/app/lib/sheet";
 
 export type Author = {
   id: string;
@@ -51,7 +51,7 @@ async function loadBooks(): Promise<BookWithNotes[]> {
   const [bookRows, noteRows] = await Promise.all([fetchSheetTab("Books"), fetchSheetTab("Notes")]);
   if (bookRows === null) return books;
   const visible = bookRows.filter((r) => r.slug && r.title && isShown(r.show));
-  const covers = await Promise.all(visible.map((r) => resolveImageUrl(r.cover_image_url)));
+  const covers = await resolveImageUrls(visible.map((r) => r.cover_image_url));
   return visible.map((r, idx) => {
       const authorName = orNull(r.author);
       const author: Author | null = authorName
