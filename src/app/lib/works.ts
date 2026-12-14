@@ -1,6 +1,6 @@
 import { clients } from "@/app/data/clients";
 import { works } from "@/app/data/works";
-import { fetchSheetTab, isShown, orNull, parseItems, resolveImageUrl, textToHtml, toImageUrl, toNumber } from "@/app/lib/sheet";
+import { fetchSheetTab, isShown, orNull, parseItems, resolveImageUrls, textToHtml, toImageUrl, toNumber } from "@/app/lib/sheet";
 
 export type Client = {
   id: string;
@@ -74,7 +74,7 @@ async function loadWorks(): Promise<Work[]> {
   const visible = rows
     .filter((r) => r.slug && r.title && isShown(r.show))
     .sort((a, b) => toNumber(a.order, 999) - toNumber(b.order, 999));
-  const covers = await Promise.all(visible.map((r) => resolveImageUrl(r.cover_image_url)));
+  const covers = await resolveImageUrls(visible.map((r) => r.cover_image_url));
   return visible.map((r, i) => {
       const client = allClients.find((c) => c.name === r.client) ?? null;
       return {

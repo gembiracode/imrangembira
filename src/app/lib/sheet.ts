@@ -100,33 +100,54 @@ export function toIsoDate(value: string | undefined): string | null {
 
 const FIGMA_IMAGE_HOST = "figma-alpha-api.s3.us-west-2.amazonaws.com";
 
-// A Figma frame link (figma.com/design/<file>/...?node-id=1-2) → PNG of that frame.
+const FIGMA_LINK = /figma\.com\/(?:design|file)\/([\w-]+)\/[^?]*\?(?:[^#]*&)?node-id=([\d]+[-:][\d]+)/;
+// Figma's export links last for days, and its API has tight rate limits, so keep them for a day.
+const FIGMA_REVALIDATE_SECONDS = 60 * 60 * 24;
+
+// All frames of one Figma file in a single API call → { nodeId: pngUrl }.
 // Needs FIGMA_TOKEN (a Figma personal access token with file read access) in the environment.
-async function figmaFrameImage(link: string): Promise<string | null> {
-  const m = link.match(/figma\.com\/(?:design|file)\/([\w-]+)\/[^?]*\?(?:[^#]*&)?node-id=([\d]+[-:][\d]+)/);
+async function figmaFileImages(fileKey: string, nodeIds: string[]): Promise<Record<string, string>> {
   const token = process.env.FIGMA_TOKEN;
-  if (!m || !token) return null;
-  const [, fileKey, rawNode] = m;
-  const nodeId = rawNode.replace("-", ":");
+  if (!token || nodeIds.length === 0) return {};
+  const ids = [...new Set(nodeIds)].sort().join(",");
   try {
     const res = await fetch(
-      `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(nodeId)}&format=png&scale=2`,
-      { headers: { "X-Figma-Token": token }, next: { revalidate: CONTENT_REVALIDATE_SECONDS } },
+      `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(ids)}&format=png&scale=2`,
+      { headers: { "X-Figma-Token": token }, next: { revalidate: FIGMA_REVALIDATE_SECONDS } },
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      console.error(`Figma images API returned ${res.status} for file ${fileKey}`);
+      return {};
+    }
     const data = (await res.json()) as { images?: Record<string, string | null> };
-    const url = data.images?.[nodeId];
-    return url && new URL(url).hostname === FIGMA_IMAGE_HOST ? url : null;
-  } catch {
-    return null;
+    const out: Record<string, string> = {};
+    for (const [id, url] of Object.entries(data.images ?? {})) {
+      if (url && new URL(url).hostname === FIGMA_IMAGE_HOST) out[id] = url;
+    }
+    return out;
+  } catch (err) {
+    console.error("Figma images API failed", err);
+    return {};
   }
 }
 
-// Like toImageUrl, and also accepts a Figma frame link.
-export async function resolveImageUrl(value: string | undefined): Promise<string | null> {
-  const v = orNull(value);
-  if (v && /figma\.com\/(design|file)\//.test(v)) return figmaFrameImage(v);
-  return toImageUrl(v ?? undefined);
+// Resolve many image cells at once, grouping Figma frame links into one call per file.
+export async function resolveImageUrls(values: (string | undefined)[]): Promise<(string | null)[]> {
+  const parsed = values.map((v) => {
+    const m = orNull(v)?.match(FIGMA_LINK);
+    return m ? { fileKey: m[1], nodeId: m[2].replace("-", ":") } : null;
+  });
+  const byFile = new Map<string, string[]>();
+  for (const p of parsed) if (p) byFile.set(p.fileKey, [...(byFile.get(p.fileKey) ?? []), p.nodeId]);
+  const images = new Map<string, Record<string, string>>();
+  await Promise.all(
+    [...byFile].map(async ([fileKey, ids]) => images.set(fileKey, await figmaFileImages(fileKey, ids))),
+  );
+  return values.map((v, i) => {
+    const p = parsed[i];
+    if (p) return images.get(p.fileKey)?.[p.nodeId] ?? null;
+    return toImageUrl(v);
+  });
 }
 
 // Google Drive share links become a direct image URL; other hosts must be allowed.
