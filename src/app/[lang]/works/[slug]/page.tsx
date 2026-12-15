@@ -10,6 +10,15 @@ export const revalidate = 300;
 
 type Props = PageProps<"/[lang]/works/[slug]">;
 
+// "https://www.riota.co.id/" → "riota.co.id" (a short label for the link).
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
 export async function generateStaticParams() {
   const works = await getAllWorks(defaultLang);
   return works.map((work) => ({ slug: work.slug }));
@@ -58,14 +67,13 @@ export default async function WorkDetailPage({ params }: Props) {
             <p className="mt-2 text-sm text-white/80">
               {work.project_year && (
                 <>
-                  {work.project_year} <span className="mx-1">·</span>{" "}
+                  {work.project_year} {(work.category || work.client?.name || work.client_name) && <span className="mx-1">·</span>}{" "}
                 </>
               )}
               {work.category}
-              {work.client?.name && (
+              {(work.client?.name || work.client_name) && (
                 <>
-                  {" "}
-                  <span className="mx-1">·</span> {work.client.name}
+                  {work.category && <span className="mx-1">·</span>} {work.client?.name || work.client_name}
                 </>
               )}
             </p>
@@ -84,6 +92,18 @@ export default async function WorkDetailPage({ params }: Props) {
             className="prose prose-neutral mt-8 max-w-2xl text-black prose-p:text-lg prose-p:leading-relaxed"
             dangerouslySetInnerHTML={{ __html: work.content }}
           />
+
+          {/* Link to the live result */}
+          {work.project_url && (
+            <a
+              href={work.project_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm text-black transition-colors hover:bg-neutral-100"
+            >
+              {t.viewProject} · {hostOf(work.project_url)} ↗
+            </a>
+          )}
 
           {/* Gallery */}
           {work.gallery_urls.length > 0 && (

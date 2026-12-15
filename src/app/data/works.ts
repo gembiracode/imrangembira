@@ -5,7 +5,7 @@ const client = (name: string) => clients.find((c) => c.name === name) ?? null;
 
 // Edit this list to add, remove or reorder projects. The first two appear on the home page.
 // Images go in /public/images and are referenced like "/images/your-file.png".
-export const works: Work[] = [
+const baseWorks: Omit<Work, "client_name" | "project_url" | "featured">[] = [
   {
     id: "work-licensing-platform",
     client_id: null,
@@ -137,3 +137,11 @@ export const works: Work[] = [
     updated_at: "2022-08-01",
   },
 ];
+
+// Fallback data when the sheet can't be read: the first two are shown on the home page.
+export const works: Work[] = baseWorks.map((work, i) => ({
+  ...work,
+  client_name: work.client?.name ?? "",
+  project_url: null,
+  featured: i < 2,
+}));

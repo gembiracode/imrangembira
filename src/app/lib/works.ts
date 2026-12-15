@@ -36,6 +36,12 @@ export type Work = {
   created_at: string;
   updated_at: string;
   client: Client | null;
+  // Client name from the sheet, also when the client has no logo in the Clients tab.
+  client_name: string;
+  // Link to the live result (website, App Store, Dribbble, prototype).
+  project_url: string | null;
+  // Shown on the home page.
+  featured: boolean;
 };
 
 export function slugify(title: string) {
@@ -51,6 +57,7 @@ export const PROJECT_COUNT = 45;
 export const CLIENT_COUNT = 24;
 
 // Clients: from the sheet's Clients tab, else the local data file.
+// Clients without a logo are kept so projects can still show the client name.
 async function loadClients(): Promise<Client[]> {
   const rows = await fetchSheetTab("Clients");
   if (rows === null) return clients;
@@ -63,8 +70,7 @@ async function loadClients(): Promise<Client[]> {
       bg_color: r.bg_color || "#FFFFFF",
       website_url: orNull(r.website_url),
       created_at: "2026-01-01",
-    }))
-    .filter((c) => c.logo_url !== "");
+    }));
 }
 
 // Projects: from the sheet's Projects tab (sorted by "order"), else the local data file.
@@ -77,11 +83,21 @@ async function loadWorks(lang: Lang): Promise<Work[]> {
     .sort((a, b) => toNumber(a.order, 999) - toNumber(b.order, 999));
   const covers = await resolveImageUrls(visible.map((r) => r.cover_image_url));
   return visible.map((r, i) => {
-      const client = allClients.find((c) => c.name === r.client) ?? null;
+      // The "client" column links to a row in the Clients tab by name.
+      // A name that isn't in the Clients tab still shows, just without a logo.
+      const clientName = (r.client ?? "").trim();
+      const client: Client | null =
+        allClients.find((c) => c.name.toLowerCase() === clientName.toLowerCase()) ??
+        (clientName
+          ? { id: `client-${slugify(clientName)}`, name: clientName, logo_url: "", bg_color: "#FFFFFF", website_url: null, created_at: "2026-01-01" }
+          : null);
       return {
         id: `work-${r.slug}`,
         client_id: client?.id ?? null,
         client,
+        client_name: r.client ?? "",
+        project_url: orNull(r.project_url),
+        featured: ["true", "1", "yes", "ya"].includes((r.featured ?? "").trim().toLowerCase()),
         title: pick(r, "title", lang),
         slug: r.slug,
         description: pick(r, "description", lang),
@@ -108,8 +124,9 @@ async function loadSetting(key: string, fallback: number): Promise<number> {
   return row ? toNumber(row.value, fallback) : fallback;
 }
 
+// Clients with a logo, for the logo row on the home page.
 export async function getAllClients(): Promise<Client[]> {
-  return [...(await loadClients())].sort((a, b) => a.name.localeCompare(b.name));
+  return (await loadClients()).filter((c) => c.logo_url !== "").sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export async function getAllWorks(lang: Lang): Promise<Work[]> {

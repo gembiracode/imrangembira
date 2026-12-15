@@ -42,17 +42,22 @@ export default async function WorksPage({ params }: PageProps<"/[lang]/works">) 
               className="relative flex flex-col overflow-hidden rounded-2xl pl-6 pt-6"
               style={{ background: work.bg_color ?? "#F5F9FD" }}
             >
-              <span
-                className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
-                  CATEGORY_COLORS[work.category] ?? "bg-neutral-200 text-black"
-                }`}
-              >
-                {work.category}
-              </span>
+              {work.category ? (
+                <span
+                  className={`w-fit rounded-full px-3 py-1 text-xs font-medium ${
+                    CATEGORY_COLORS[work.category] ?? "bg-white/70 text-black"
+                  }`}
+                >
+                  {work.category}
+                </span>
+              ) : (
+                // Keeps cards the same height when a project has no category yet.
+                <span className="h-6" aria-hidden />
+              )}
 
               {/* Thumbnail sits flush against the card's right and bottom edges. */}
               <div className="relative mt-6 h-64 w-full overflow-hidden rounded-tl-[24px]">
-                {work.cover_image_url && (
+                {work.cover_image_url ? (
                   <Image
                     src={work.cover_image_url}
                     alt={work.title}
@@ -60,6 +65,12 @@ export default async function WorksPage({ params }: PageProps<"/[lang]/works">) 
                     sizes="(min-width: 640px) 50vw, 100vw"
                     className="object-cover object-left-top"
                   />
+                ) : (
+                  // No thumbnail yet: show the project name and year.
+                  <div className="flex h-full flex-col justify-end pb-6 pr-6">
+                    <p className="text-3xl font-medium leading-tight text-black/80 md:text-4xl">{work.title}</p>
+                    {work.project_year && <p className="mt-2 text-sm text-black/50">{work.project_year}</p>}
+                  </div>
                 )}
               </div>
             </div>
@@ -75,7 +86,7 @@ export default async function WorksPage({ params }: PageProps<"/[lang]/works">) 
               )}
               <div>
                 <p className="font-medium text-black">{work.title}</p>
-                <p className="text-sm text-neutral-500">{work.client?.name ?? "—"}</p>
+                <p className="text-sm text-neutral-500">{work.client?.name || work.client_name || work.project_year || "—"}</p>
               </div>
             </div>
           </Link>
