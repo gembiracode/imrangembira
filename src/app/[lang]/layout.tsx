@@ -4,6 +4,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import "../globals.css";
 import SiteChrome from "@/app/components/layout/SiteChrome";
 import { getDictionary, hasLocale, locales } from "@/app/i18n";
+import { SITE_URL } from "@/app/data/config";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -23,7 +24,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const t = getDictionary(lang);
-  return { title: t.meta.title, description: t.meta.description };
+  // metadataBase turns the relative links in page metadata into full URLs.
+  return { metadataBase: new URL(SITE_URL), title: t.meta.title, description: t.meta.description };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {

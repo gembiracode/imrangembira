@@ -5,10 +5,13 @@ import SkillTag from "@/app/components/ui/SkillTag";
 import { notFound } from "next/navigation";
 import { skillCategories } from "@/app/data/content";
 import { getDictionary, hasLocale } from "@/app/i18n";
+import { pageMeta } from "@/app/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/information">) {
-  const { lang } = await params;
-  return { title: getDictionary(hasLocale(lang) ? lang : "en").meta.information };
+  const { lang: raw } = await params;
+  const lang = hasLocale(raw) ? raw : "en";
+  const t = getDictionary(lang);
+  return pageMeta({ lang, path: "/information", title: t.meta.information, description: t.meta.description });
 }
 
 export default async function InformationPage({ params }: PageProps<"/[lang]/information">) {
