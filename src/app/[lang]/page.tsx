@@ -6,33 +6,38 @@ import ReadingListSection from "@/app/components/sections/ReadingListSection";
 import CTASection from "@/app/components/sections/CTASection";
 import QuoteSection from "@/app/components/sections/QuoteSection";
 import BlogSection from "@/app/components/sections/BlogSection";
+import { hasLocale } from "@/app/i18n";
+import { notFound } from "next/navigation";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
 
-export default function Home() {
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+
   return (
     <main className="mx-auto max-w-[1116px] overflow-hidden bg-white">
       <Reveal>
-        <HeroSection />
+        <HeroSection lang={lang} />
       </Reveal>
       <Reveal>
-        <StatsSection />
+        <StatsSection lang={lang} />
       </Reveal>
       <Reveal>
-        <ProjectsSection />
+        <ProjectsSection lang={lang} />
       </Reveal>
       <Reveal>
-        <ReadingListSection />
+        <ReadingListSection lang={lang} />
       </Reveal>
       <Reveal>
-        <CTASection />
+        <CTASection lang={lang} />
       </Reveal>
       <Reveal>
-        <QuoteSection />
+        <QuoteSection lang={lang} />
       </Reveal>
       <Reveal>
-        <BlogSection />
+        <BlogSection lang={lang} />
       </Reveal>
     </main>
   );

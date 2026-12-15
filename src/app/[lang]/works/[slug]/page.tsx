@@ -2,32 +2,34 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllWorks, getWorkBySlug } from "@/app/lib/works";
+import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 import TimelineChart from "@/app/components/ui/TimelineChart";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+type Props = PageProps<"/[lang]/works/[slug]">;
 
 export async function generateStaticParams() {
-  const works = await getAllWorks();
+  const works = await getAllWorks(defaultLang);
   return works.map((work) => ({ slug: work.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  const work = await getWorkBySlug(slug);
+  const { slug, lang: raw } = await params;
+  const lang = hasLocale(raw) ? raw : defaultLang;
+  const work = await getWorkBySlug(slug, lang);
 
   return {
-    title: work ? `${work.title} — Ali Imran` : "Project tidak ditemukan",
+    title: work ? `${work.title} — Ali Imran` : getDictionary(lang).meta.workNotFound,
   };
 }
 
 export default async function WorkDetailPage({ params }: Props) {
-  const { slug } = await params;
-  const work = await getWorkBySlug(slug);
+  const { slug, lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang).works;
+  const work = await getWorkBySlug(slug, lang);
 
   if (!work) notFound();
 
@@ -73,8 +75,8 @@ export default async function WorkDetailPage({ params }: Props) {
 
       <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
         <div className="px-6 py-16 md:px-section-x">
-          <Link href="/works" className="text-sm text-muted hover:text-black">
-            ← Kembali ke Works
+          <Link href={localePath(lang, "/works")} className="text-sm text-muted hover:text-black">
+            {t.back}
           </Link>
 
           {/* Overview */}
@@ -83,7 +85,7 @@ export default async function WorkDetailPage({ params }: Props) {
             dangerouslySetInnerHTML={{ __html: work.content }}
           />
 
-          {/* Galeri */}
+          {/* Gallery */}
           {work.gallery_urls.length > 0 && (
             <div className="mt-12 -mx-6 flex gap-4 overflow-x-auto rounded-2xl bg-teal-50 p-6 md:-mx-section-x md:px-section-x">
               {work.gallery_urls.map((url, i) => (
@@ -97,7 +99,7 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Objective */}
           {work.objective && (
             <div className="mt-16 grid gap-6 md:grid-cols-[200px_1fr]">
-              <p className="text-sm font-medium text-neutral-500">Objective</p>
+              <p className="text-sm font-medium text-neutral-500">{t.objective}</p>
               <p className="text-black">{work.objective}</p>
             </div>
           )}
@@ -105,7 +107,7 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Challenge */}
           {work.challenges.length > 0 && (
             <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
-              <p className="text-sm font-medium text-neutral-500">The Challenge</p>
+              <p className="text-sm font-medium text-neutral-500">{t.challenge}</p>
               <div className="flex flex-col gap-8">
                 {work.challenges.map((item, i) => (
                   <div key={i}>
@@ -120,7 +122,7 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Solution */}
           {work.solutions.length > 0 && (
             <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
-              <p className="text-sm font-medium text-neutral-500">The Solution</p>
+              <p className="text-sm font-medium text-neutral-500">{t.solution}</p>
               <div className="flex flex-col gap-8">
                 {work.solutions.map((item, i) => (
                   <div key={i}>
@@ -135,9 +137,9 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Development Process */}
           {work.timeline.length > 0 && (
             <div className="mt-16">
-              <h2 className="text-2xl text-black md:text-[32px]">Our Development Process</h2>
+              <h2 className="text-2xl text-black md:text-[32px]">{t.process}</h2>
               <div className="mt-8">
-                <TimelineChart phases={work.timeline} />
+                <TimelineChart phases={work.timeline} weeks={t.weeks} />
               </div>
             </div>
           )}

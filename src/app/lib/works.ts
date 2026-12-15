@@ -1,5 +1,6 @@
 import { clients } from "@/app/data/clients";
 import { works } from "@/app/data/works";
+import { pick, type Lang } from "@/app/i18n";
 import { fetchSheetTab, isShown, orNull, parseItems, resolveImageUrls, textToHtml, toImageUrl, toNumber } from "@/app/lib/sheet";
 
 export type Client = {
@@ -67,12 +68,12 @@ async function loadClients(): Promise<Client[]> {
 }
 
 // Projects: from the sheet's Projects tab (sorted by "order"), else the local data file.
-async function loadWorks(): Promise<Work[]> {
+async function loadWorks(lang: Lang): Promise<Work[]> {
   const rows = await fetchSheetTab("Projects");
   if (rows === null) return works;
   const allClients = await loadClients();
   const visible = rows
-    .filter((r) => r.slug && r.title && isShown(r.show))
+    .filter((r) => r.slug && (r.title || r.title_id) && isShown(r.show))
     .sort((a, b) => toNumber(a.order, 999) - toNumber(b.order, 999));
   const covers = await resolveImageUrls(visible.map((r) => r.cover_image_url));
   return visible.map((r, i) => {
@@ -81,18 +82,18 @@ async function loadWorks(): Promise<Work[]> {
         id: `work-${r.slug}`,
         client_id: client?.id ?? null,
         client,
-        title: r.title,
+        title: pick(r, "title", lang),
         slug: r.slug,
-        description: r.description ?? "",
-        content: textToHtml(r.content),
+        description: pick(r, "description", lang),
+        content: textToHtml(pick(r, "content", lang)),
         cover_image_url: covers[i],
         hero_image_url: null,
-        category: r.category ?? "",
+        category: pick(r, "category", lang),
         project_year: r.year ?? "",
         bg_color: r.bg_color || "#0004FF",
-        objective: orNull(r.objective),
-        challenges: parseItems(r.challenges),
-        solutions: parseItems(r.solutions),
+        objective: orNull(pick(r, "objective", lang)),
+        challenges: parseItems(pick(r, "challenges", lang)),
+        solutions: parseItems(pick(r, "solutions", lang)),
         timeline: [],
         gallery_urls: [],
         created_at: "2026-01-01",
@@ -111,12 +112,12 @@ export async function getAllClients(): Promise<Client[]> {
   return [...(await loadClients())].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function getAllWorks(): Promise<Work[]> {
-  return loadWorks();
+export async function getAllWorks(lang: Lang): Promise<Work[]> {
+  return loadWorks(lang);
 }
 
-export async function getWorkBySlug(slug: string): Promise<Work | null> {
-  return (await loadWorks()).find((w) => w.slug === slug) ?? null;
+export async function getWorkBySlug(slug: string, lang: Lang): Promise<Work | null> {
+  return (await loadWorks(lang)).find((w) => w.slug === slug) ?? null;
 }
 
 export async function getWorksCount(): Promise<number> {

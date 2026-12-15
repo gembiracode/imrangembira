@@ -1,9 +1,10 @@
+// Labels come from the dictionary in app/i18n.ts.
 export const navLinks = [
-  { label: "Works", href: "/works" },
-  { label: "Reading", href: "/reading" },
-  { label: "Writing", href: "/writing" },
-  { label: "Information", href: "/information" },
-];
+  { key: "works", href: "/works" },
+  { key: "reading", href: "/reading" },
+  { key: "writing", href: "/writing" },
+  { key: "information", href: "/information" },
+] as const;
 
 export const clientLogos = [
   { name: "Museum Nasional", bg: "#FFF8E9", src: "/images/logo-client/client-logo-01.png" },
@@ -115,8 +116,6 @@ export type BlogPost = {
   category: string;
   date: string;
 };
-
-export const writingCategories = ["All Writing", "Lingkungan", "Design", "Lifestyle"];
 
 export const contactInfo = {
   brandName: "imran.\ngembira",

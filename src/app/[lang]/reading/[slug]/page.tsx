@@ -3,37 +3,39 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
 import { BookCoverOnly } from "@/app/components/ui/BookCard";
+import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+type Props = PageProps<"/[lang]/reading/[slug]">;
 
 export async function generateStaticParams() {
-  const books = await getAllBooksWithNotes();
+  const books = await getAllBooksWithNotes(defaultLang);
   return books.map((book) => ({ slug: book.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  const book = await getBookBySlug(slug);
+  const { slug, lang: raw } = await params;
+  const lang = hasLocale(raw) ? raw : defaultLang;
+  const book = await getBookBySlug(slug, lang);
 
   return {
-    title: book ? `${book.title} — Ali Imran` : "Buku tidak ditemukan",
+    title: book ? `${book.title} — Ali Imran` : getDictionary(lang).meta.bookNotFound,
   };
 }
 
 export default async function BookDetailPage({ params }: Props) {
-  const { slug } = await params;
-  const book = await getBookBySlug(slug);
+  const { slug, lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang).reading;
+  const book = await getBookBySlug(slug, lang);
 
   if (!book) {
     notFound();
   }
 
-  const allBooks = await getAllBooksWithNotes();
+  const allBooks = await getAllBooksWithNotes(lang);
 const otherRecentBooks = allBooks
   .filter((b) => b.id !== book.id && b.reading_notes.length > 0)
   .slice(0, 3);
@@ -45,7 +47,7 @@ const otherRecentBooks = allBooks
 <div className="isolate flex flex-col items-center overflow-hidden bg-accent-green py-10 md:h-[485px] md:py-20">
   <div className="mx-auto flex w-full max-w-[1116px] flex-1 flex-col items-center justify-between gap-6 px-6 md:flex-row md:px-section-x">     <div>
       <h1 className="text-3xl leading-tight text-black md:text-[48px]">{book.title}</h1>
-<p className="mt-3 text-lg text-neutral-700">{book.author?.name ?? "Tanpa penulis"}</p>
+<p className="mt-3 text-lg text-neutral-700">{book.author?.name ?? t.noAuthor}</p>
     </div>
 
     {book.cover_image_url && (
@@ -64,10 +66,10 @@ const otherRecentBooks = allBooks
 
       <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
         <div className="px-6 py-16 md:px-section-x">
-          {/* Timeline catatan baca */}
+          {/* Reading notes */}
 <div className="flex flex-col divide-y divide-neutral-100">
   {book.reading_notes.length === 0 && (
-    <p className="py-6 text-sm text-neutral-500">Belum ada catatan untuk buku ini.</p>
+    <p className="py-6 text-sm text-neutral-500">{t.emptyNotes}</p>
   )}
 
   {book.reading_notes.map((note) => (
@@ -75,8 +77,8 @@ const otherRecentBooks = allBooks
   <div className="absolute -left-6 mt-1.5 h-6 w-20 flex-shrink-0 bg-accent-green md:-left-section-x" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between text-sm text-neutral-400">
-          <span>{formatRelativeTime(note.created_at)}</span>
-          <span>{formatReadingPosition(note)}</span>
+          <span>{formatRelativeTime(note.created_at, lang)}</span>
+          <span>{formatReadingPosition(note, lang)}</span>
         </div>
         <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[20px]">
           {note.content}
@@ -86,13 +88,13 @@ const otherRecentBooks = allBooks
   ))}
 </div>
 
-          {/* Buku lain yang baru dibaca */}
+          {/* Other recent books */}
 {otherRecentBooks.length > 0 && (
   <div className="mt-16 border-t border-neutral-100 pt-16">
-    <h2 className="text-2xl text-black md:text-[32px]">The last time I came across this!</h2>
+    <h2 className="text-2xl text-black md:text-[32px]">{t.title}</h2>
     <div className="mt-8 flex flex-wrap gap-6">
       {otherRecentBooks.map((otherBook) => (
-        <Link key={otherBook.id} href={`/reading/${otherBook.slug}`} className="w-[274.67px]">
+        <Link key={otherBook.id} href={localePath(lang, `/reading/${otherBook.slug}`)} className="w-[274.67px]">
           <div
             className="flex flex-row items-center justify-center"
             style={{
@@ -111,8 +113,8 @@ const otherRecentBooks = allBooks
 
           <p className="mt-4 text-lg font-medium text-black">{otherBook.title}</p>
           <p className="mt-1 text-sm text-neutral-500">
-            {otherBook.author?.name ?? "Tanpa penulis"} <span className="mx-1">|</span>{" "}
-            {getBookStatus(otherBook)}
+            {otherBook.author?.name ?? t.noAuthor} <span className="mx-1">|</span>{" "}
+            {getBookStatus(otherBook, lang)}
           </p>
         </Link>
       ))}

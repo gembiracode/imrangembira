@@ -1,8 +1,7 @@
 import Image from "next/image";
 import { Post } from "@/app/lib/posts";
-import { a } from "framer-motion/client";
 
-export default function WritingDetailHero({ post }: { post: Post }) {
+export default function WritingDetailHero({ post, photoBy, on }: { post: Post; photoBy: string; on: string }) {
   return (
     <div className="relative left-1/2 w-screen -translate-x-1/2">
       <div className="relative h-[420px] w-full overflow-hidden md:h-[560px]">
@@ -18,7 +17,7 @@ export default function WritingDetailHero({ post }: { post: Post }) {
           <>
             <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 to-transparent" />
             <p className="absolute bottom-6 left-6 text-sm text-white md:left-section-x">
-              Foto oleh{" "}
+              {photoBy}{" "}
               {post.image_credit_url ? (
                 <a
                   href={post.image_credit_url}
@@ -31,7 +30,7 @@ export default function WritingDetailHero({ post }: { post: Post }) {
               ) : (
                 post.image_credit_name
               )}{" "}
-              di{" "}
+              {on}{" "}
               <a
                 href="https://unsplash.com"
                 target="_blank"

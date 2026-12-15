@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/app/lib/posts";
-import { processContent, estimateReadingTime, formatIndonesianDate } from "@/app/lib/content-utils";
+import { processContent, estimateReadingTime, formatDate } from "@/app/lib/content-utils";
+import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 import WritingDetailHero from "@/app/components/sections/WritingDetailHero";
 import TableOfContents from "@/app/components/ui/TableOfContents";
 import RelatedPostsList from "@/app/components/ui/RelatedPostsList";
@@ -10,55 +11,65 @@ import ShareButtons from "@/app/components/ui/ShareButtons";
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+type Props = PageProps<"/[lang]/writing/[slug]">;
 
 export async function generateStaticParams() {
-  const posts = await getAllPosts();
+  const posts = await getAllPosts(defaultLang);
   return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const { slug, lang: raw } = await params;
+  const lang = hasLocale(raw) ? raw : defaultLang;
+  const post = await getPostBySlug(slug, lang);
 
   return {
-    title: post ? `${post.title} — Ali Imran` : "Tulisan tidak ditemukan",
+    title: post ? `${post.title} — Ali Imran` : getDictionary(lang).meta.postNotFound,
   };
 }
 
 export default async function WritingDetailPage({ params }: Props) {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const { slug, lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang).writing;
+  const post = await getPostBySlug(slug, lang);
 
   if (!post) {
     notFound();
   }
 
-  const relatedPosts = await getRelatedPosts(post);
+  const relatedPosts = await getRelatedPosts(post, lang);
   const { html, headings } = processContent(post.content);
   const readingMinutes = estimateReadingTime(post.content);
 
   return (
     <>
-      <WritingDetailHero post={post} />
+      <WritingDetailHero post={post} photoBy={t.photoBy} on={t.on} />
 
       <main className="mx-auto max-w-[1116px] rounded-b-frame bg-white">
         <div className="grid gap-12 px-6 py-16 md:grid-cols-[240px_1fr] md:px-section-x">
           <aside className="flex flex-col gap-8 md:sticky md:top-24 md:h-fit">
   <p className="text-sm text-neutral-500">
-    by Ali Imran <span className="mx-1">|</span> {readingMinutes} menit baca
+    {t.by} <span className="mx-1">|</span> {t.minRead(readingMinutes)}
   </p>
 
-  <TableOfContents headings={headings} />
-  <RelatedPostsList posts={relatedPosts} />
-  <ShareButtons title={post.title} />
+  <TableOfContents headings={headings} title={t.inThisArticle} />
+  <RelatedPostsList posts={relatedPosts} lang={lang} title={t.readMore} />
+  <ShareButtons
+    title={post.title}
+    labels={{
+      share: t.share,
+      linkCopied: t.linkCopied,
+      shareToX: t.shareTo("X"),
+      shareToWhatsApp: t.shareTo("WhatsApp"),
+      shareToInstagram: t.shareTo("Instagram"),
+    }}
+  />
 </aside>
 
           <article>
             <p className="text-sm text-neutral-400">
-              Terakhir diedit: {formatIndonesianDate(post.updated_at)}
+              {t.lastEdited} {formatDate(post.updated_at, lang)}
             </p>
 
             <h1 className="mt-3 font-heading text-3xl leading-tight text-black md:text-[40px]">
@@ -73,8 +84,8 @@ export default async function WritingDetailPage({ params }: Props) {
         </div>
 
         <div className="border-t border-neutral-200 px-6 py-8 md:px-section-x">
-          <Link href="/writing" className="text-sm text-muted transition-colors hover:text-black">
-            ← Kembali ke Writing
+          <Link href={localePath(lang, "/writing")} className="text-sm text-muted transition-colors hover:text-black">
+            {t.back}
           </Link>
         </div>
       </main>

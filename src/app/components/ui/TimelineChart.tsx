@@ -1,6 +1,12 @@
 import type { TimelinePhase } from "@/app/lib/works";
 
-export default function TimelineChart({ phases }: { phases: TimelinePhase[] }) {
+export default function TimelineChart({
+  phases,
+  weeks,
+}: {
+  phases: TimelinePhase[];
+  weeks: (n: number) => string;
+}) {
   if (phases.length === 0) return null;
 
   const maxWeek = Math.max(...phases.map((p) => p.start_week + p.duration_weeks));
@@ -8,7 +14,7 @@ export default function TimelineChart({ phases }: { phases: TimelinePhase[] }) {
   return (
     <div className="overflow-x-auto">
       <div className="flex min-w-[700px] flex-col gap-4">
-        {/* Header nama fase */}
+        {/* Phase names */}
         <div className="flex">
           {phases.map((phase, i) => (
             <div key={i} className="flex-1 border-l border-neutral-200 px-3 first:border-l-0">
@@ -32,14 +38,14 @@ export default function TimelineChart({ phases }: { phases: TimelinePhase[] }) {
           ))}
         </div>
 
-        {/* Detail per fase (marker + durasi) */}
+        {/* Duration per phase */}
         <div className="flex">
           {phases.map((phase, i) => (
             <div key={i} className="flex-1 px-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ background: phase.color }} />
                 <p className="text-xs text-neutral-500">
-                  {phase.duration_weeks} minggu
+                  {weeks(phase.duration_weeks)}
                 </p>
               </div>
             </div>

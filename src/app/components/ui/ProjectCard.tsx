@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { Work } from "@/app/lib/works";
+import { getDictionary, type Lang } from "@/app/i18n";
 
-export default function ProjectCard({ title, description, cover_image_url, bg_color }: Work) {
+export default function ProjectCard({ title, description, cover_image_url, bg_color, lang }: Work & { lang: Lang }) {
   return (
     <div
       className="flex h-[460px] flex-col overflow-hidden rounded-card pl-12 pt-12 text-white"
@@ -15,7 +16,7 @@ export default function ProjectCard({ title, description, cover_image_url, bg_co
       <div className="relative mt-8 w-full flex-1 overflow-hidden rounded-tl-lg">
         <Image
           src={cover_image_url ?? "/images/image-portfolio/port-1.png"}
-          alt={`Preview produk ${title}`}
+          alt={getDictionary(lang).works.preview(title)}
           fill
           className="object-cover object-left-top"
         />
