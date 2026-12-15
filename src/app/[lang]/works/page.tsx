@@ -56,7 +56,7 @@ export default async function WorksPage({ params }: PageProps<"/[lang]/works">) 
               )}
 
               {/* Thumbnail sits flush against the card's right and bottom edges. */}
-              <div className="relative mt-6 h-64 w-full overflow-hidden rounded-tl-2xl">
+              <div className="relative mt-6 h-64 w-full overflow-hidden">
                 {work.cover_image_url ? (
                   <Image
                     src={work.cover_image_url}
