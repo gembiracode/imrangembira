@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/app/lib/posts";
 import { processContent, estimateReadingTime, formatDate } from "@/app/lib/content-utils";
-import { clip, pageMeta } from "@/app/lib/seo";
+import { clip, isoDateTime, pageMeta } from "@/app/lib/seo";
 import { SITE_URL } from "@/app/data/config";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 import WritingDetailHero from "@/app/components/sections/WritingDetailHero";
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props) {
     description: post.excerpt,
     image: post.image_url,
     type: "article",
-    publishedTime: post.published_at,
+    publishedTime: isoDateTime(post.published_at),
   });
 }
 
@@ -59,8 +59,8 @@ export default async function WritingDetailPage({ params }: Props) {
     headline: post.title,
     description: clip(post.excerpt),
     image: post.image_url ? [post.image_url] : undefined,
-    datePublished: post.published_at,
-    dateModified: post.updated_at || post.published_at,
+    datePublished: isoDateTime(post.published_at),
+    dateModified: isoDateTime(post.updated_at || post.published_at),
     inLanguage: lang,
     url,
     mainEntityOfPage: url,
