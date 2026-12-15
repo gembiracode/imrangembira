@@ -83,6 +83,7 @@ export const dictionaries = {
       challenge: "The Challenge",
       solution: "The Solution",
       process: "Our Development Process",
+      viewProject: "View project",
       weeks: (n: number) => `${n} ${n === 1 ? "week" : "weeks"}`,
     },
     reading: {
@@ -208,6 +209,7 @@ export const dictionaries = {
       challenge: "Tantangan",
       solution: "Solusi",
       process: "Proses Pengembangan",
+      viewProject: "Lihat project",
       weeks: (n: number) => `${n} minggu`,
     },
     reading: {

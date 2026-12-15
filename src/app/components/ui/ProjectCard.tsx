@@ -13,14 +13,16 @@ export default function ProjectCard({ title, description, cover_image_url, bg_co
         {description}
       </p>
 
-      <div className="relative mt-8 w-full flex-1 overflow-hidden rounded-tl-lg">
-        <Image
-          src={cover_image_url ?? "/images/image-portfolio/port-1.png"}
-          alt={getDictionary(lang).works.preview(title)}
-          fill
-          className="object-cover object-left-top"
-        />
-      </div>
+      {cover_image_url && (
+        <div className="relative mt-8 w-full flex-1 overflow-hidden rounded-tl-lg">
+          <Image
+            src={cover_image_url}
+            alt={getDictionary(lang).works.preview(title)}
+            fill
+            className="object-cover object-left-top"
+          />
+        </div>
+      )}
     </div>
   );
 }

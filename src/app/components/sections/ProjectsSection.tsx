@@ -4,7 +4,9 @@ import type { Lang } from "@/app/i18n";
 
 export default async function ProjectsSection({ lang }: { lang: Lang }) {
   const works = await getAllWorks(lang);
-  const featuredWorks = works.slice(0, 2);
+  // Projects marked "featured" in the sheet, else the first two.
+  const picked = works.filter((work) => work.featured);
+  const featuredWorks = (picked.length > 0 ? picked : works).slice(0, 2);
 
   return (
     <section className="px-6 pb-20 md:px-section-x">
