@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Inter, Playfair_Display } from "next/font/google";
+import "../globals.css";
+import SiteChrome from "@/app/components/layout/SiteChrome";
+import { getDictionary, hasLocale, locales } from "@/app/i18n";
+
+const inter = Inter({
+  variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+});
+
+export async function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const t = getDictionary(lang);
+  return { title: t.meta.title, description: t.meta.description };
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+
+  return (
+    <html lang={lang} className={`${inter.variable} ${playfair.variable} h-full antialiased`}>
+      <body className="min-h-full bg-background text-black">
+        <SiteChrome lang={lang}>{children}</SiteChrome>
+      </body>
+    </html>
+  );
+}

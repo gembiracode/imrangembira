@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 function XIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -29,12 +29,21 @@ function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-export default function ShareButtons({ title }: { title: string }) {
-  const [url, setUrl] = useState("");
+type ShareLabels = {
+  share: string;
+  linkCopied: string;
+  shareToX: string;
+  shareToWhatsApp: string;
+  shareToInstagram: string;
+};
 
-  useEffect(() => {
-    setUrl(window.location.href);
-  }, []);
+export default function ShareButtons({ title, labels }: { title: string; labels: ShareLabels }) {
+  // The page address, read in the browser (empty while rendering on the server).
+  const url = useSyncExternalStore(
+    () => () => {},
+    () => window.location.href,
+    () => "",
+  );
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
   const twitterHref = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
@@ -42,7 +51,7 @@ export default function ShareButtons({ title }: { title: string }) {
   async function handleInstagramClick() {
     if (!url) return;
     await navigator.clipboard.writeText(url);
-    alert("Link disalin! Instagram tidak mendukung share langsung dari web — tempel link ini di bio atau story kamu.");
+    alert(labels.linkCopied);
   }
 
   const iconButtonClass =
@@ -50,13 +59,13 @@ export default function ShareButtons({ title }: { title: string }) {
 
   return (
     <div>
-      <p className="text-sm font-semibold text-black">Share</p>
+      <p className="text-sm font-semibold text-black">{labels.share}</p>
       <div className="mt-3 flex items-center gap-3">
         <a
           href={twitterHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Share ke X"
+          aria-label={labels.shareToX}
           className={iconButtonClass}
         >
           <XIcon width={18} height={18} />
@@ -65,7 +74,7 @@ export default function ShareButtons({ title }: { title: string }) {
           href={whatsappHref}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Share ke WhatsApp"
+          aria-label={labels.shareToWhatsApp}
           className={iconButtonClass}
         >
           <WhatsAppIcon width={20} height={20} />
@@ -73,7 +82,7 @@ export default function ShareButtons({ title }: { title: string }) {
         <button
   type="button"
   onClick={handleInstagramClick}
-  aria-label="Share ke Instagram"
+  aria-label={labels.shareToInstagram}
   className={iconButtonClass}
 >
   <InstagramIcon width={18} height={18} />

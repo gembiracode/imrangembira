@@ -34,18 +34,10 @@ export function estimateReadingTime(html: string): number {
   return Math.max(Math.ceil(words / 200), 1);
 }
 
-export function formatIndonesianDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString("id-ID", {
+export function formatDate(dateString: string, lang: "en" | "id"): string {
+  return new Date(dateString).toLocaleDateString(lang === "id" ? "id-ID" : "en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
-}
-
-export function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 11) return "Pagi";
-  if (hour < 15) return "Siang";
-  if (hour < 18) return "Sore";
-  return "Malam";
 }

@@ -6,22 +6,30 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/app/data/content";
+import { barePath, localePath, type Dictionary, type Lang } from "@/app/i18n";
 
 const SHRINK_THRESHOLD = 20;   // kapan header mulai mengecil
 const HIDE_THRESHOLD = 300;    // kapan header baru boleh hilang saat scroll ke bawah
 
-const languages = {
-  id: { flag: "/images/icons/flag/indo.svg", label: "Bahasa Indonesia" },
-  en: { flag: "/images/icons/flag/eng.svg", label: "English" },
+// The button shows the flag of the language it switches to.
+const flags = {
+  id: "/images/icons/flag/indo.svg",
+  en: "/images/icons/flag/eng.svg",
 } as const;
 
-export default function Header() {
-  const pathname = usePathname();
+type HeaderProps = {
+  lang: Lang;
+  nav: Dictionary["nav"];
+  labels: Dictionary["header"];
+};
+
+export default function Header({ lang, nav, labels }: HeaderProps) {
+  const pathname = barePath(usePathname());
+  const otherLang: Lang = lang === "id" ? "en" : "id";
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
 
-  const [lang, setLang] = useState<"id" | "en">("id");
   const [isDark, setIsDark] = useState(false);
 
   // Baca preferensi tema tersimpan saat komponen pertama kali mount
@@ -57,7 +65,6 @@ export default function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const toggleLang = () => setLang((prev) => (prev === "id" ? "en" : "id"));
   const toggleTheme = () => setIsDark((prev) => !prev);
 
   return (
@@ -76,7 +83,7 @@ export default function Header() {
               : "mt-0 max-w-full rounded-none px-6 py-4 shadow-[0px_6px_20px_rgba(79,107,134,0)] md:px-12"
           }`}
         >
-          <Link href="/" className="flex flex-shrink-0 items-center">
+          <Link href={localePath(lang, "/")} className="flex flex-shrink-0 items-center">
             <Image
               src="/images/main-logo.svg"
               alt="Imran Gembira"
@@ -91,11 +98,12 @@ export default function Header() {
 
           <nav className="hidden gap-1 transition-[gap] duration-300 ease-out md:flex">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+              const href = localePath(lang, link.href);
+              const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <Link
                   key={link.href}
-                  href={link.href}
+                  href={href}
                   className={`whitespace-nowrap rounded-lg text-sm transition-[padding,font-weight,color] duration-300 ease-out ${
                     scrolled ? "px-3 py-2" : "px-4 py-3"
                   } ${
@@ -104,34 +112,29 @@ export default function Header() {
                       : "text-neutral-600 hover:text-black"
                   }`}
                 >
-                  {link.label}
+                  {nav[link.key]}
                 </Link>
               );
             })}
           </nav>
 
           <div className="flex flex-shrink-0 items-center gap-3">
-            {/* Toggle bahasa — klik untuk ganti ID <-> EN */}
-            <button
-              onClick={toggleLang}
-              aria-label={`Ganti ke ${lang === "id" ? languages.en.label : languages.id.label}`}
-              title={languages[lang].label}
+            {/* Language switch: opens the same page in the other language */}
+            <Link
+              href={localePath(otherLang, pathname)}
+              hrefLang={otherLang}
+              aria-label={labels.switchTo}
+              title={labels.switchTo}
               className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-transform hover:scale-110"
             >
-              <Image
-                key={lang}
-                src={languages[lang].flag}
-                alt={languages[lang].label}
-                fill
-                className="animate-in fade-in zoom-in object-cover duration-200"
-              />
-            </button>
+              <Image src={flags[otherLang]} alt="" fill className="object-cover" />
+            </Link>
 
-            {/* Toggle tema — klik untuk ganti Light <-> Dark, icon animasi sama seperti bendera */}
+            {/* Theme toggle: light <-> dark */}
             <button
               onClick={toggleTheme}
-              aria-label={isDark ? "Aktifkan light mode" : "Aktifkan dark mode"}
-              title={isDark ? "Dark mode aktif" : "Light mode aktif"}
+              aria-label={isDark ? labels.lightOn : labels.darkOn}
+              title={isDark ? labels.darkActive : labels.lightActive}
               className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-neutral-500 transition-transform hover:scale-110 hover:text-black"
             >
               <span

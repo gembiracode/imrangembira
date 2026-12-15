@@ -1,13 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import { getAllWorks } from "@/app/lib/works";
+import { getDictionary, hasLocale, localePath } from "@/app/i18n";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
 
-export const metadata = {
-  title: "Works — Ali Imran",
-};
+export async function generateMetadata({ params }: PageProps<"/[lang]/works">) {
+  const { lang } = await params;
+  return { title: getDictionary(hasLocale(lang) ? lang : "en").meta.works };
+}
 
 const CATEGORY_COLORS: Record<string, string> = {
   "Product Design": "bg-accent-green text-black",
@@ -18,20 +21,23 @@ const CATEGORY_COLORS: Record<string, string> = {
   "Mobile App": "bg-teal-200 text-black",
 };
 
-export default async function WorksPage() {
-  const works = await getAllWorks();
+export default async function WorksPage({ params }: PageProps<"/[lang]/works">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang);
+  const works = await getAllWorks(lang);
 
   return (
     <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
       <div className="bg-[#FFFBE9] px-6 py-16 md:px-section-x md:py-24">
-        <h1 className="text-4xl text-black md:text-[56px]">Selected Work</h1>
+        <h1 className="text-4xl text-black md:text-[56px]">{t.works.title}</h1>
       </div>
 
       <div className="grid gap-6 px-6 py-16 sm:grid-cols-2 md:px-section-x">
-        {works.length === 0 && <p className="text-sm text-neutral-500">Belum ada project.</p>}
+        {works.length === 0 && <p className="text-sm text-neutral-500">{t.works.empty}</p>}
 
         {works.map((work) => (
-          <Link key={work.id} href={`/works/${work.slug}`} className="flex flex-col gap-4">
+          <Link key={work.id} href={localePath(lang, `/works/${work.slug}`)} className="flex flex-col gap-4">
             <div
               className="relative flex flex-col overflow-hidden rounded-2xl pl-6 pt-6"
               style={{ background: work.bg_color ?? "#F5F9FD" }}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Post } from "@/app/lib/posts";
+import { localePath, type Lang } from "@/app/i18n";
 
 export default function BlogFeaturedCard({
   title,
@@ -8,9 +9,10 @@ export default function BlogFeaturedCard({
   slug,
   category,
   published_at,
-}: Post) {
+  lang,
+}: Post & { lang: Lang }) {
   return (
-    <Link href={`/writing/${slug}`} className="group flex flex-col gap-3">
+    <Link href={localePath(lang, `/writing/${slug}`)} className="group flex flex-col gap-3">
       <div className="relative h-52 w-full overflow-hidden rounded-2xl md:h-64">
         <Image
           src={image_url ?? "/images/image-blog/blog-thumb-1.png"}

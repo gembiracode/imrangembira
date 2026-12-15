@@ -1,9 +1,12 @@
 import Image from "next/image";
 import { contactInfo } from "@/app/data/content";
+import { getDictionary, type Lang } from "@/app/i18n";
 
-export default function Footer() {
-  const waHref = `https://wa.me/62${contactInfo.whatsapp.replace(/^0/, "")}?text=${encodeURIComponent(
-    contactInfo.whatsappMessage
+export default function Footer({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang).footer;
+  // wa.me needs digits only: "(62) 851 5673 9506" → "6285156739506".
+  const waHref = `https://wa.me/${contactInfo.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+    t.whatsappMessage
   )}`;
 
   return (
@@ -17,7 +20,7 @@ export default function Footer() {
             height={40}
             className="h-8 [filter:brightness(0)_invert(1)]"
           />
-          <p className="text-sm text-white/70">{contactInfo.tagline}</p>
+          <p className="text-sm text-white/70">{t.tagline}</p>
         </div>
 
         <div className="flex flex-col gap-12">

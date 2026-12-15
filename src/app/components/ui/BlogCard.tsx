@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Post } from "@/app/lib/posts";
+import { localePath, type Lang } from "@/app/i18n";
 
-export default function BlogCard({ title, excerpt, image_url, slug }: Post) {
+export default function BlogCard({ title, excerpt, image_url, slug, lang }: Post & { lang: Lang }) {
   return (
-    <Link href={`/writing/${slug}`} className="group flex flex-col gap-3">
+    <Link href={localePath(lang, `/writing/${slug}`)} className="group flex flex-col gap-3">
       <div className="relative h-44 w-full overflow-hidden rounded-xl">
         <Image
           src={image_url ?? "/images/image-blog/blog-thumb-1.png"}

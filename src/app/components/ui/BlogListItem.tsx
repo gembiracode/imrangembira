@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Post } from "@/app/lib/posts";
+import { localePath, type Lang } from "@/app/i18n";
 
 export default function BlogListItem({
   title,
@@ -9,10 +10,11 @@ export default function BlogListItem({
   slug,
   category,
   published_at,
-}: Post) {
+  lang,
+}: Post & { lang: Lang }) {
   return (
     <Link
-      href={`/writing/${slug}`}
+      href={localePath(lang, `/writing/${slug}`)}
       className="group flex items-center justify-between gap-8 border-b border-neutral-200 py-8 first:pt-0 last:border-none"
     >
       <div className="flex-1">

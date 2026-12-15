@@ -5,12 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Post } from "@/app/lib/posts";
+import { localePath, type Lang } from "@/app/i18n";
 
 type Props = {
   posts: Post[];
+  lang: Lang;
+  prevLabel: string;
+  nextLabel: string;
 };
 
-export default function WritingHero({ posts }: Props) {
+export default function WritingHero({ posts, lang, prevLabel, nextLabel }: Props) {
   const [active, setActive] = useState(0);
 
   if (posts.length === 0) return null;
@@ -41,7 +45,7 @@ export default function WritingHero({ posts }: Props) {
             <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
               {slide.category}
             </p>
-            <Link href={`/writing/${slide.slug}`}>
+            <Link href={localePath(lang, `/writing/${slide.slug}`)}>
               <h2 className="mt-3 text-2xl font-medium leading-snug text-white md:text-[32px]">
                 {slide.title}
               </h2>
@@ -54,14 +58,14 @@ export default function WritingHero({ posts }: Props) {
           <div className="flex flex-shrink-0 gap-3">
             <button
               onClick={prev}
-              aria-label="Slide sebelumnya"
+              aria-label={prevLabel}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               onClick={next}
-              aria-label="Slide selanjutnya"
+              aria-label={nextLabel}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
             >
               <ChevronRight size={18} />
