@@ -50,3 +50,10 @@ export function pageMeta({ lang, path, title, description, image, type = "websit
     },
   };
 }
+
+// Full date-time with Jakarta time zone, as Google expects for structured data.
+// A sheet date like "2026-12-15" becomes "2026-12-15T00:00:00+07:00".
+export function isoDateTime(date: string | null | undefined): string | undefined {
+  if (!date) return undefined;
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+07:00` : date;
+}
