@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
 import { BookCoverOnly } from "@/app/components/ui/BookCard";
+import { pageMeta } from "@/app/lib/seo";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
@@ -20,9 +21,14 @@ export async function generateMetadata({ params }: Props) {
   const lang = hasLocale(raw) ? raw : defaultLang;
   const book = await getBookBySlug(slug, lang);
 
-  return {
-    title: book ? `${book.title} — Ali Imran` : getDictionary(lang).meta.bookNotFound,
-  };
+  if (!book) return { title: getDictionary(lang).meta.bookNotFound };
+  return pageMeta({
+    lang,
+    path: `/reading/${slug}`,
+    title: `${book.title} — Ali Imran`,
+    description: book.reading_notes[0]?.content ?? `${book.title}${book.author?.name ? ` — ${book.author.name}` : ""}`,
+    image: book.cover_image_url,
+  });
 }
 
 export default async function BookDetailPage({ params }: Props) {

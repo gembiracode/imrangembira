@@ -14,3 +14,7 @@ export const ALLOWED_IMAGE_HOSTS = [
   "lh3.googleusercontent.com",
   "figma-alpha-api.s3.us-west-2.amazonaws.com",
 ];
+
+// Public address of the site, used for canonical links, the sitemap and link previews.
+// Set NEXT_PUBLIC_SITE_URL in Vercel when the site moves to its own domain.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://imrangembira.vercel.app").replace(/\/$/, "");

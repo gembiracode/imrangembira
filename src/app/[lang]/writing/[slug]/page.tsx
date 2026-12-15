@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/app/lib/posts";
 import { processContent, estimateReadingTime, formatDate } from "@/app/lib/content-utils";
+import { pageMeta } from "@/app/lib/seo";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 import WritingDetailHero from "@/app/components/sections/WritingDetailHero";
 import TableOfContents from "@/app/components/ui/TableOfContents";
@@ -23,9 +24,16 @@ export async function generateMetadata({ params }: Props) {
   const lang = hasLocale(raw) ? raw : defaultLang;
   const post = await getPostBySlug(slug, lang);
 
-  return {
-    title: post ? `${post.title} — Ali Imran` : getDictionary(lang).meta.postNotFound,
-  };
+  if (!post) return { title: getDictionary(lang).meta.postNotFound };
+  return pageMeta({
+    lang,
+    path: `/writing/${slug}`,
+    title: `${post.title} — Ali Imran`,
+    description: post.excerpt,
+    image: post.image_url,
+    type: "article",
+    publishedTime: post.published_at,
+  });
 }
 
 export default async function WritingDetailPage({ params }: Props) {

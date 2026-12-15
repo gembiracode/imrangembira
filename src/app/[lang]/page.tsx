@@ -6,11 +6,19 @@ import ReadingListSection from "@/app/components/sections/ReadingListSection";
 import CTASection from "@/app/components/sections/CTASection";
 import QuoteSection from "@/app/components/sections/QuoteSection";
 import BlogSection from "@/app/components/sections/BlogSection";
-import { hasLocale } from "@/app/i18n";
+import { getDictionary, hasLocale } from "@/app/i18n";
+import { pageMeta } from "@/app/lib/seo";
 import { notFound } from "next/navigation";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">) {
+  const { lang: raw } = await params;
+  const lang = hasLocale(raw) ? raw : "en";
+  const t = getDictionary(lang);
+  return pageMeta({ lang, path: "/", title: t.meta.title, description: t.meta.description });
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;

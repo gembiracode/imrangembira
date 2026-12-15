@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllWorks, getWorkBySlug } from "@/app/lib/works";
+import { pageMeta } from "@/app/lib/seo";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 import TimelineChart from "@/app/components/ui/TimelineChart";
 
@@ -29,9 +30,14 @@ export async function generateMetadata({ params }: Props) {
   const lang = hasLocale(raw) ? raw : defaultLang;
   const work = await getWorkBySlug(slug, lang);
 
-  return {
-    title: work ? `${work.title} — Ali Imran` : getDictionary(lang).meta.workNotFound,
-  };
+  if (!work) return { title: getDictionary(lang).meta.workNotFound };
+  return pageMeta({
+    lang,
+    path: `/works/${slug}`,
+    title: `${work.title} — Ali Imran`,
+    description: work.description || work.content,
+    image: work.cover_image_url,
+  });
 }
 
 export default async function WorkDetailPage({ params }: Props) {
