@@ -25,7 +25,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   if (!hasLocale(lang)) return {};
   const t = getDictionary(lang);
   // metadataBase turns the relative links in page metadata into full URLs.
-  return { metadataBase: new URL(SITE_URL), title: t.meta.title, description: t.meta.description };
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: t.meta.title,
+    description: t.meta.description,
+    // Google Search Console ownership check for imrangembira.vercel.app.
+    verification: { google: "Q2gZBurp3hAyPih1g172ra0_GloWAorzkaqf_fKBZaM" },
+  };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
