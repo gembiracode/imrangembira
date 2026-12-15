@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllPosts, getPostBySlug, getRelatedPosts } from "@/app/lib/posts";
 import { processContent, estimateReadingTime, formatDate } from "@/app/lib/content-utils";
-import { pageMeta } from "@/app/lib/seo";
+import { clip, pageMeta } from "@/app/lib/seo";
+import { SITE_URL } from "@/app/data/config";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 import WritingDetailHero from "@/app/components/sections/WritingDetailHero";
 import TableOfContents from "@/app/components/ui/TableOfContents";
@@ -50,8 +51,35 @@ export default async function WritingDetailPage({ params }: Props) {
   const { html, headings } = processContent(post.content);
   const readingMinutes = estimateReadingTime(post.content);
 
+  // Structured data so Google can show the title, date, author and image in results.
+  const url = `${SITE_URL}${localePath(lang, `/writing/${slug}`)}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: clip(post.excerpt),
+    image: post.image_url ? [post.image_url] : undefined,
+    datePublished: post.published_at,
+    dateModified: post.updated_at || post.published_at,
+    inLanguage: lang,
+    url,
+    mainEntityOfPage: url,
+    articleSection: post.category || undefined,
+    author: {
+      "@type": "Person",
+      name: "Ali Imran",
+      jobTitle: "AI Design Engineer",
+      url: SITE_URL,
+      sameAs: ["https://www.linkedin.com/in/gembira", "https://dribbble.com/imrangembira"],
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <WritingDetailHero post={post} photoBy={t.photoBy} on={t.on} />
 
       <main className="mx-auto max-w-[1116px] rounded-b-frame bg-white">
