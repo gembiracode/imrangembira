@@ -122,8 +122,10 @@ export function getBookStatus(book: BookWithNotes, lang: Lang): string {
 
 export function formatReadingPosition(note: ReadingNote, lang: Lang): string {
   const t = getDictionary(lang).reading;
-  const parts = [`${t.page} ${note.page_number}`];
-  if (note.chapter) parts.unshift(`${t.chapter} ${note.chapter}`);
+  // Page is optional: notes written from a summary have a chapter but no page.
+  const parts: string[] = [];
+  if (note.chapter) parts.push(`${t.chapter} ${note.chapter}`);
+  if (note.page_number > 0) parts.push(`${t.page} ${note.page_number}`);
   return parts.join(" | ");
 }
 
