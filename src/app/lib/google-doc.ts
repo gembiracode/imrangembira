@@ -41,16 +41,25 @@ export async function fetchDocHtml(docUrl: string | null | undefined): Promise<s
 
     const clean = sanitizeHtml(html, {
       allowedTags: ["h2", "h3", "h4", "p", "br", "ul", "ol", "li", "strong", "em", "a", "blockquote", "img", "hr"],
-      allowedAttributes: { a: ["href"], img: ["src", "alt"] },
+      allowedAttributes: { a: ["href"], img: ["src", "alt", "loading", "decoding"] },
       allowedSchemes: ["https", "http", "mailto"],
+      // Google's HTML export embeds pictures as data: URIs, so images need that scheme too.
+      allowedSchemesByTag: { img: ["https", "data"] },
       transformTags: {
         h1: "h2",
         a: (tagName, attribs) => ({
           tagName,
           attribs: { href: unwrapGoogleLink(attribs.href ?? "") },
         }),
+        // Article pictures load only when scrolled near, so they don't slow the first view.
+        img: (tagName, attribs) => ({
+          tagName,
+          attribs: { ...attribs, loading: "lazy", decoding: "async" },
+        }),
       },
-      exclusiveFilter: (frame) => frame.tag === "p" && !frame.text.trim() && !frame.mediaChildren.length,
+      // Only real image data, never other data: content.
+      exclusiveFilter: (frame) =>
+        (frame.tag === "img" && /^data:/i.test(frame.attribs.src ?? "") && !/^data:image\/(jpeg|png|gif|webp);base64,/i.test(frame.attribs.src ?? "")) || frame.tag === "p" && !frame.text.trim() && !frame.mediaChildren.length,
     });
 
     // The rest of the site expects plain <h2>…</h2> for the table of contents.
