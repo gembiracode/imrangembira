@@ -3,7 +3,9 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
 import { BookCoverOnly } from "@/app/components/ui/BookCard";
+import TableOfContents from "@/app/components/ui/TableOfContents";
 import { pageMeta } from "@/app/lib/seo";
+import { getBookColors } from "@/app/lib/book-color";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
@@ -41,6 +43,7 @@ export default async function BookDetailPage({ params }: Props) {
     notFound();
   }
 
+  const colors = await getBookColors(book.cover_image_url, book.bg_color);
   const allBooks = await getAllBooksWithNotes(lang);
 const otherRecentBooks = allBooks
   .filter((b) => b.id !== book.id && b.reading_notes.length > 0)
@@ -50,10 +53,10 @@ const otherRecentBooks = allBooks
     <>
       {/* Hero full-bleed */}
 <div className="relative left-1/2 w-screen -translate-x-1/2">
-<div className="isolate flex flex-col items-center overflow-hidden bg-accent-green py-10 md:h-[485px] md:py-20">
+<div className="isolate flex flex-col items-center overflow-hidden py-10 md:h-[485px] md:py-20" style={{ backgroundColor: colors.background }}>
   <div className="mx-auto flex w-full max-w-[1116px] flex-1 flex-col items-center justify-between gap-6 px-6 md:flex-row md:px-section-x">     <div>
-      <h1 className="text-3xl leading-tight text-black md:text-[48px]">{book.title}</h1>
-<p className="mt-3 text-lg text-neutral-700">{book.author?.name ?? t.noAuthor}</p>
+      <h1 className="text-3xl leading-tight md:text-[48px]" style={{ color: colors.text }}>{book.title}</h1>
+<p className="mt-3 text-lg" style={{ color: colors.muted }}>{book.author?.name ?? t.noAuthor}</p>
     </div>
 
     {book.cover_image_url && (
@@ -70,29 +73,41 @@ const otherRecentBooks = allBooks
   </div>
 </div>
 
-      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+      <main className="mx-auto max-w-[1116px] rounded-b-frame bg-white">
         <div className="px-6 py-16 md:px-section-x">
+          {/* Notes list (20%) beside the notes (80%) */}
+          <div className="grid gap-12 md:grid-cols-[1fr_4fr]">
+            <aside className="hidden md:sticky md:top-24 md:block md:h-fit">
+              <TableOfContents
+                title={t.notesList}
+                headings={book.reading_notes.map((note) => ({
+                  id: `note-${note.id}`,
+                  text: `${formatReadingPosition(note, lang)} · ${new Date(note.created_at).toLocaleDateString(lang === "id" ? "id-ID" : "en-US", { day: "numeric", month: "short", year: "numeric" })}`,
+                }))}
+              />
+            </aside>
+
           {/* Reading notes */}
-<div className="flex flex-col divide-y divide-neutral-100">
+<div className="flex min-w-0 flex-col divide-y divide-neutral-100">
   {book.reading_notes.length === 0 && (
     <p className="py-6 text-sm text-neutral-500">{t.emptyNotes}</p>
   )}
 
   {book.reading_notes.map((note) => (
-    <div key={note.id} className="relative flex items-start gap-24 py-10 first:pt-0">
-  <div className="absolute -left-6 mt-1.5 h-6 w-20 flex-shrink-0 bg-accent-green md:-left-section-x" />
+    <div key={note.id} id={`note-${note.id}`} className="flex scroll-mt-24 items-start py-10 first:pt-0">
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between text-sm text-neutral-400">
           <span>{formatRelativeTime(note.created_at, lang)}</span>
           <span>{formatReadingPosition(note, lang)}</span>
         </div>
-        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[20px]">
+        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[17px]">
           {note.content}
         </p>
       </div>
     </div>
   ))}
 </div>
+          </div>
 
           {/* Other recent books */}
 {otherRecentBooks.length > 0 && (
