@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import CountUp from "@/app/components/motion/CountUp";
 
 type StatCardProps = {
   label: string;
@@ -29,7 +30,7 @@ export default function StatCard({ label, icon, bg, border, shadow, text }: Stat
       }}
     >
       <Image src={icon} alt="" aria-hidden width={48} height={48} />
-      <h3 className="text-2xl font-medium text-black">{label}</h3>
+      <h3 className="text-2xl font-medium text-black"><CountUp label={label} /></h3>
       <p className="text-sm">{text}</p>
     </div>
   );

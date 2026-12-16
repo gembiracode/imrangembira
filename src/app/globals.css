@@ -84,3 +84,18 @@ body {
     transform: translateX(0);
   }
 }
+
+/* === SMOOTH SCROLL (Lenis, used on the home page) === */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}

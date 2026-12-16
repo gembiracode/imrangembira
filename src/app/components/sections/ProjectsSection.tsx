@@ -11,8 +11,8 @@ export default async function ProjectsSection({ lang }: { lang: Lang }) {
   return (
     <section className="px-6 pb-20 md:px-section-x">
       <div className="grid gap-6 md:grid-cols-2">
-        {featuredWorks.map((work) => (
-          <ProjectCard key={work.id} {...work} lang={lang} />
+        {featuredWorks.map((work, i) => (
+          <ProjectCard key={work.id} {...work} lang={lang} index={i} />
         ))}
       </div>
     </section>
