@@ -23,6 +23,8 @@ export type Book = {
   slug: string;
   author_id: string | null;
   cover_image_url: string | null;
+  // Optional header color from the sheet (hex). Empty = taken from the cover.
+  bg_color?: string | null;
   finished_at: string | null;
   created_at: string;
   author: Author | null;
@@ -75,6 +77,7 @@ async function loadBooks(lang: Lang): Promise<BookWithNotes[]> {
         author_id: author?.id ?? null,
         author,
         cover_image_url: covers[idx],
+        bg_color: orNull(r.bg_color),
         finished_at: toIsoDate(r.finished_at),
         created_at: "2026-01-01",
         reading_notes,
