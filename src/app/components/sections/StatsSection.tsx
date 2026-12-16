@@ -25,10 +25,10 @@ export default async function StatsSection({ lang }: { lang: Lang }) {
 
   return (
     <section className="px-6 pb-20 md:px-section-x">
-      <h2 className="text-2xl text-black md:text-[32px]">
+      <h2 className="text-2xl text-ink md:text-[32px]">
         {t.title}
       </h2>
-      <p className="mt-4 max-w-md text-neutral-600">
+      <p className="mt-4 max-w-md text-ink-soft">
         {t.body}
       </p>
 

@@ -5,6 +5,7 @@ import "../globals.css";
 import SiteChrome from "@/app/components/layout/SiteChrome";
 import { getDictionary, hasLocale, locales } from "@/app/i18n";
 import { SITE_URL } from "@/app/data/config";
+import { themeScript } from "@/app/lib/theme";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -39,8 +40,12 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   if (!hasLocale(lang)) notFound();
 
   return (
-    <html lang={lang} className={`${inter.variable} ${playfair.variable} h-full antialiased`}>
-      <body className="min-h-full bg-background text-black">
+    <html lang={lang} className={`${inter.variable} ${playfair.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Set light/dark before the first paint (no white flash) */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-full bg-background text-ink">
         <SiteChrome lang={lang}>{children}</SiteChrome>
       </body>
     </html>

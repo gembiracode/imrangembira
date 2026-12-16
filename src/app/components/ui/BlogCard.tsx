@@ -14,7 +14,7 @@ export default function BlogCard({ title, excerpt, image_url, slug, lang }: Post
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
         />
       </div>
-      <h4 className="text-base leading-snug text-black transition-colors duration-200 group-hover:text-primary">
+      <h4 className="text-base leading-snug text-ink transition-colors duration-200 group-hover:text-primary">
         {title}
       </h4>
       <p className="line-clamp-2 text-xs leading-relaxed text-muted">

@@ -43,7 +43,7 @@ export default function WritingContent({ posts, lang, allLabel, emptyLabel }: Pr
       )}
 
       {filtered.length === 0 && (
-        <p className="mt-10 text-sm text-neutral-500">
+        <p className="mt-10 text-sm text-ink-muted">
           {emptyLabel}
         </p>
       )}

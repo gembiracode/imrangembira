@@ -35,7 +35,7 @@ export default async function HeroSection({ lang }: { lang: Lang }) {
           </Magnetic>
         </Reveal>
 
-        <h1 className="max-w-3xl text-3xl leading-tight text-black md:text-[38px] md:leading-[48px]">
+        <h1 className="max-w-3xl text-3xl leading-tight text-ink md:text-[38px] md:leading-[48px]">
           <WordsReveal
             delay={0.15}
             parts={[

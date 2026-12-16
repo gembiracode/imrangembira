@@ -39,10 +39,10 @@ export default async function ReadingPage({ params }: PageProps<"/[lang]/reading
   );
 
   return (
-    <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white py-16">
+    <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-surface py-16">
       <div className="px-6 md:px-section-x">
-        <h1 className="text-3xl text-black md:text-[40px]">{t.title}</h1>
-        <p className="mt-4 max-w-md text-neutral-600">
+        <h1 className="text-3xl text-ink md:text-[40px]">{t.title}</h1>
+        <p className="mt-4 max-w-md text-ink-soft">
           {t.intro}
         </p>
 
@@ -62,11 +62,11 @@ export default async function ReadingPage({ params }: PageProps<"/[lang]/reading
     />
 
     <div className="relative z-10 flex-1 p-8 md:p-10">
-      <div className="flex items-center justify-between text-sm text-neutral-500">
+      <div className="flex items-center justify-between text-sm text-on-light/60">
         <span>{formatRelativeTime(heroNote.created_at, lang)}</span>
         <span>{formatReadingPosition(heroNote, lang)}</span>
       </div>
-      <p className="mt-6 line-clamp-6 whitespace-pre-line font-body text-lg leading-relaxed text-black">
+      <p className="mt-6 line-clamp-6 whitespace-pre-line font-body text-lg leading-relaxed text-on-light">
         {heroNote.content}
       </p>
     </div>
@@ -88,16 +88,16 @@ export default async function ReadingPage({ params }: PageProps<"/[lang]/reading
           style={{
             width: "274.67px",
             height: "274.67px",
-            background: "#F5F9FD",
-            boxShadow: "0px 4px 0px #D6E4F2",
+            background: "var(--color-surface-2)",
+            boxShadow: "0px 4px 0px var(--color-surface-shadow)",
             borderRadius: "16px",
           }}
         >
           <BookCoverOnly cover={book.cover_image_url ?? "/images/image-blog/blog-thumb-1.png"} title={book.title} />
         </div>
 
-        <p className="mt-4 text-lg font-medium text-black">{book.title}</p>
-        <p className="mt-1 text-sm text-neutral-500">
+        <p className="mt-4 text-lg font-medium text-ink">{book.title}</p>
+        <p className="mt-1 text-sm text-ink-muted">
           {book.author?.name ?? t.noAuthor} <span className="mx-1">|</span> {getBookStatus(book, lang)}
         </p>
       </Link>
@@ -105,25 +105,25 @@ export default async function ReadingPage({ params }: PageProps<"/[lang]/reading
   </div>
 )}
 
-        <h2 className="mt-16 max-w-2xl text-2xl leading-snug text-black md:text-[32px]">
+        <h2 className="mt-16 max-w-2xl text-2xl leading-snug text-ink md:text-[32px]">
           {t.listTitle}
         </h2>
 
         <div className="mt-10 flex flex-col">
   {bibliography.length === 0 && (
-    <p className="py-6 text-sm text-neutral-500">{t.emptyBooks}</p>
+    <p className="py-6 text-sm text-ink-muted">{t.emptyBooks}</p>
   )}
   {bibliography.map((book, index) => (
     <Link
       key={book.id}
       href={localePath(lang, `/reading/${book.slug}`)}
-      className="flex items-baseline justify-between gap-4 border-b border-neutral-100 py-8 last:border-none"
+      className="flex items-baseline justify-between gap-4 border-b border-line-soft py-8 last:border-none"
     >
       <span className="flex items-baseline gap-4">
-        <span className="text-sm text-neutral-400">{index + 1}.</span>
-        <span className="font-medium text-black hover:underline">{book.title}</span>
+        <span className="text-sm text-ink-subtle">{index + 1}.</span>
+        <span className="font-medium text-ink hover:underline">{book.title}</span>
       </span>
-      <span className="flex-shrink-0 text-sm text-neutral-500">
+      <span className="flex-shrink-0 text-sm text-ink-muted">
         {book.author?.name ?? t.noAuthor}
       </span>
     </Link>

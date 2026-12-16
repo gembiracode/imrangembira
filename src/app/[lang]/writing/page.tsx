@@ -30,7 +30,7 @@ export default async function WritingPage({ params }: PageProps<"/[lang]/writing
         nextLabel={t.writing.nextSlide}
       />
 
-      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white pb-16">
+      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-surface pb-16">
         <div className="mt-12">
           <WritingContent
             posts={posts}

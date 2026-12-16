@@ -17,14 +17,14 @@ export default function TimelineChart({
         {/* Phase names */}
         <div className="flex">
           {phases.map((phase, i) => (
-            <div key={i} className="flex-1 border-l border-neutral-200 px-3 first:border-l-0">
-              <p className="text-xs font-medium text-neutral-500">{phase.phase}</p>
+            <div key={i} className="flex-1 border-l border-line px-3 first:border-l-0">
+              <p className="text-xs font-medium text-ink-muted">{phase.phase}</p>
             </div>
           ))}
         </div>
 
         {/* Bar timeline */}
-        <div className="relative h-2 w-full rounded-full bg-neutral-100">
+        <div className="relative h-2 w-full rounded-full bg-surface-2">
           {phases.map((phase, i) => (
             <div
               key={i}
@@ -44,7 +44,7 @@ export default function TimelineChart({
             <div key={i} className="flex-1 px-3">
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ background: phase.color }} />
-                <p className="text-xs text-neutral-500">
+                <p className="text-xs text-ink-muted">
                   {weeks(phase.duration_weeks)}
                 </p>
               </div>

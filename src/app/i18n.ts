@@ -44,10 +44,10 @@ export const dictionaries = {
     nav: { works: "Works", reading: "Reading", writing: "Writing", information: "Information" },
     header: {
       switchTo: "Baca dalam Bahasa Indonesia",
-      darkOn: "Turn on dark mode",
-      lightOn: "Turn on light mode",
-      darkActive: "Dark mode is on",
-      lightActive: "Light mode is on",
+      theme: "Theme",
+      light: "Light",
+      dark: "Dark",
+      system: "Follow device",
     },
     buttons: { getInTouch: "Get in Touch", downloadCv: "Download CV" },
     hero: {
@@ -171,10 +171,10 @@ export const dictionaries = {
     nav: { works: "Karya", reading: "Bacaan", writing: "Tulisan", information: "Tentang" },
     header: {
       switchTo: "Read in English",
-      darkOn: "Aktifkan mode gelap",
-      lightOn: "Aktifkan mode terang",
-      darkActive: "Mode gelap aktif",
-      lightActive: "Mode terang aktif",
+      theme: "Tema",
+      light: "Terang",
+      dark: "Gelap",
+      system: "Ikuti perangkat",
     },
     buttons: { getInTouch: "Hubungi Saya", downloadCv: "Unduh CV" },
     hero: {

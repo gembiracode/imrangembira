@@ -21,10 +21,10 @@ export default function BlogFeaturedCard({
           className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
         />
       </div>
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-ink-muted">
         {category} <span className="mx-1">|</span> {published_at}
       </p>
-      <h3 className="text-lg leading-snug text-black transition-colors duration-200 group-hover:text-primary">
+      <h3 className="text-lg leading-snug text-ink transition-colors duration-200 group-hover:text-primary">
         {title}
       </h3>
     </Link>

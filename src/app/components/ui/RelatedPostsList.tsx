@@ -7,13 +7,13 @@ export default function RelatedPostsList({ posts, lang, title }: { posts: Post[]
 
   return (
     <div>
-      <p className="text-sm font-semibold text-black">{title}</p>
+      <p className="text-sm font-semibold text-ink">{title}</p>
       <ul className="mt-3 flex flex-col gap-4">
         {posts.map((post) => (
           <li key={post.id}>
             <Link
               href={localePath(lang, `/writing/${post.slug}`)}
-              className="text-sm leading-snug text-neutral-600 underline decoration-neutral-300 underline-offset-2 hover:text-black"
+              className="text-sm leading-snug text-ink-soft underline decoration-line-strong underline-offset-2 hover:text-ink"
             >
               {post.title}
             </Link>

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
+/* dark: variant follows the .dark class on <html> (set by the theme menu), not only the OS setting */
+@custom-variant dark (&:where(.dark, .dark *));
+
 
 @theme {
   /* ...token yang sudah ada, jangan dihapus... */
@@ -14,6 +17,21 @@
   --color-muted: #A1A1A1;
   --color-border: #E7EAED;
   --color-divider: #EBF0F5;
+
+  /* === WARNA PERMUKAAN & TEKS (dipakai komponen; punya versi gelap di .dark) === */
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F5F9FD;
+  --color-surface-shadow: #D6E4F2;
+  --color-surface-warm: #FFFBE9;
+  --color-ink: #000000;
+  --color-ink-soft: #525252;
+  --color-ink-muted: #737373;
+  --color-ink-subtle: #A3A3A3;
+  --color-line-soft: #F5F5F5;
+  --color-line: #E5E5E5;
+  --color-line-strong: #D4D4D4;
+  /* Teks yang selalu hitam (di atas latar hijau/warna terang), di mode apa pun */
+  --color-on-light: #000000;
 
   /* === WARNA BRAND === */
   --color-primary: #0004FF;
@@ -53,11 +71,51 @@
 
 /* === OVERRIDE WARNA UNTUK DARK MODE === */
 .dark {
-  --color-background: #0B0B0F;
-  --color-foreground: #FFFFFF;
-  --color-muted: #9CA3AF;
-  --color-border: #27272A;
-  --color-divider: #27272A;
+  color-scheme: dark;
+  --color-background: #0F1218;
+  --color-foreground: #F2F4F8;
+  --color-muted: #9AA3B2;
+  --color-border: #2A3140;
+  --color-divider: #2A3140;
+
+  --color-surface: #161B24;
+  --color-surface-2: #1C2330;
+  --color-surface-shadow: #0B0E14;
+  --color-surface-warm: #1B1F29;
+  --color-ink: #F2F4F8;
+  --color-ink-soft: #C8CEDA;
+  --color-ink-muted: #9AA3B2;
+  --color-ink-subtle: #7B8496;
+  --color-line-soft: #222836;
+  --color-line: #2A3140;
+  --color-line-strong: #3A4354;
+
+  /* Biru brand sedikit lebih terang supaya terbaca di latar gelap */
+  --color-primary: #5C6BFF;
+
+  --color-card-red-bg: #2A1A1C;
+  --color-card-red-border: #7A3A36;
+  --color-card-red-shadow: #4A2426;
+  --color-card-yellow-bg: #28231A;
+  --color-card-yellow-border: #7A6526;
+  --color-card-yellow-shadow: #4A3E1C;
+  --color-card-purple-bg: #1D1E38;
+  --color-card-purple-border: #4E50A8;
+  --color-card-purple-shadow: #33357A;
+}
+
+/* Typography plugin (isi artikel) ikut warna tema */
+.dark .prose {
+  --tw-prose-body: var(--color-ink-soft);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-links: var(--color-ink);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-bullets: var(--color-ink-subtle);
+  --tw-prose-counters: var(--color-ink-subtle);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-captions: var(--color-ink-muted);
 }
 
 body {

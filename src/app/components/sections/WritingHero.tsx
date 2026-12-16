@@ -59,14 +59,14 @@ export default function WritingHero({ posts, lang, prevLabel, nextLabel }: Props
             <button
               onClick={prev}
               aria-label={prevLabel}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink transition-transform hover:scale-105"
             >
               <ChevronLeft size={18} />
             </button>
             <button
               onClick={next}
               aria-label={nextLabel}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-transform hover:scale-105"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink transition-transform hover:scale-105"
             >
               <ChevronRight size={18} />
             </button>

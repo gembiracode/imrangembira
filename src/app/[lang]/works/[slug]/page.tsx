@@ -87,15 +87,15 @@ export default async function WorkDetailPage({ params }: Props) {
         </div>
       </div>
 
-      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-surface">
         <div className="px-6 py-16 md:px-section-x">
-          <Link href={localePath(lang, "/works")} className="text-sm text-muted hover:text-black">
+          <Link href={localePath(lang, "/works")} className="text-sm text-muted hover:text-ink">
             {t.back}
           </Link>
 
           {/* Overview */}
           <div
-            className="prose prose-neutral mt-8 max-w-2xl text-black prose-p:text-lg prose-p:leading-relaxed"
+            className="prose prose-neutral mt-8 max-w-2xl text-ink prose-p:text-lg prose-p:leading-relaxed"
             dangerouslySetInnerHTML={{ __html: work.content }}
           />
 
@@ -105,7 +105,7 @@ export default async function WorkDetailPage({ params }: Props) {
               href={work.project_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 rounded-full border border-neutral-300 px-5 py-2.5 text-sm text-black transition-colors hover:bg-neutral-100"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-line-strong px-5 py-2.5 text-sm text-ink transition-colors hover:bg-surface-2"
             >
               {t.viewProject} · {hostOf(work.project_url)} ↗
             </a>
@@ -125,20 +125,20 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Objective */}
           {work.objective && (
             <div className="mt-16 grid gap-6 md:grid-cols-[200px_1fr]">
-              <p className="text-sm font-medium text-neutral-500">{t.objective}</p>
-              <p className="text-black">{work.objective}</p>
+              <p className="text-sm font-medium text-ink-muted">{t.objective}</p>
+              <p className="text-ink">{work.objective}</p>
             </div>
           )}
 
           {/* Challenge */}
           {work.challenges.length > 0 && (
             <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
-              <p className="text-sm font-medium text-neutral-500">{t.challenge}</p>
+              <p className="text-sm font-medium text-ink-muted">{t.challenge}</p>
               <div className="flex flex-col gap-8">
                 {work.challenges.map((item, i) => (
                   <div key={i}>
-                    <p className="font-semibold text-black">{item.title}</p>
-                    <p className="mt-2 text-neutral-600">{item.description}</p>
+                    <p className="font-semibold text-ink">{item.title}</p>
+                    <p className="mt-2 text-ink-soft">{item.description}</p>
                   </div>
                 ))}
               </div>
@@ -148,12 +148,12 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Solution */}
           {work.solutions.length > 0 && (
             <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
-              <p className="text-sm font-medium text-neutral-500">{t.solution}</p>
+              <p className="text-sm font-medium text-ink-muted">{t.solution}</p>
               <div className="flex flex-col gap-8">
                 {work.solutions.map((item, i) => (
                   <div key={i}>
-                    <p className="font-semibold text-black">{item.title}</p>
-                    <p className="mt-2 text-neutral-600">{item.description}</p>
+                    <p className="font-semibold text-ink">{item.title}</p>
+                    <p className="mt-2 text-ink-soft">{item.description}</p>
                   </div>
                 ))}
               </div>
@@ -163,7 +163,7 @@ export default async function WorkDetailPage({ params }: Props) {
           {/* Development Process */}
           {work.timeline.length > 0 && (
             <div className="mt-16">
-              <h2 className="text-2xl text-black md:text-[32px]">{t.process}</h2>
+              <h2 className="text-2xl text-ink md:text-[32px]">{t.process}</h2>
               <div className="mt-8">
                 <TimelineChart phases={work.timeline} weeks={t.weeks} />
               </div>
