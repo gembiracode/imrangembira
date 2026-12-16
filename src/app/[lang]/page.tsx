@@ -9,6 +9,8 @@ import BlogSection from "@/app/components/sections/BlogSection";
 import { getDictionary, hasLocale } from "@/app/i18n";
 import { pageMeta } from "@/app/lib/seo";
 import { notFound } from "next/navigation";
+import { MotionConfig } from "framer-motion";
+import SmoothScroll from "@/app/components/motion/SmoothScroll";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
@@ -25,10 +27,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!hasLocale(lang)) notFound();
 
   return (
+    // reducedMotion="user": animations turn off when the visitor's device asks for less motion.
+    <MotionConfig reducedMotion="user">
+    <SmoothScroll />
     <main className="mx-auto max-w-[1116px] overflow-hidden bg-white">
-      <Reveal>
-        <HeroSection lang={lang} />
-      </Reveal>
+      <HeroSection lang={lang} />
       <Reveal>
         <StatsSection lang={lang} />
       </Reveal>
@@ -48,5 +51,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <BlogSection lang={lang} />
       </Reveal>
     </main>
+    </MotionConfig>
   );
 }
