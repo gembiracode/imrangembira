@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
 import { BookCoverOnly } from "@/app/components/ui/BookCard";
+import TableOfContents from "@/app/components/ui/TableOfContents";
 import { pageMeta } from "@/app/lib/seo";
 import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
 
@@ -70,29 +71,41 @@ const otherRecentBooks = allBooks
   </div>
 </div>
 
-      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+      <main className="mx-auto max-w-[1116px] rounded-b-frame bg-white">
         <div className="px-6 py-16 md:px-section-x">
+          {/* Notes list (20%) beside the notes (80%) */}
+          <div className="grid gap-12 md:grid-cols-[1fr_4fr]">
+            <aside className="hidden md:sticky md:top-24 md:block md:h-fit">
+              <TableOfContents
+                title={t.notesList}
+                headings={book.reading_notes.map((note) => ({
+                  id: `note-${note.id}`,
+                  text: `${formatReadingPosition(note, lang)} · ${new Date(note.created_at).toLocaleDateString(lang === "id" ? "id-ID" : "en-US", { day: "numeric", month: "short", year: "numeric" })}`,
+                }))}
+              />
+            </aside>
+
           {/* Reading notes */}
-<div className="flex flex-col divide-y divide-neutral-100">
+<div className="flex min-w-0 flex-col divide-y divide-neutral-100">
   {book.reading_notes.length === 0 && (
     <p className="py-6 text-sm text-neutral-500">{t.emptyNotes}</p>
   )}
 
   {book.reading_notes.map((note) => (
-    <div key={note.id} className="relative flex items-start gap-24 py-10 first:pt-0">
-  <div className="absolute -left-6 mt-1.5 h-6 w-20 flex-shrink-0 bg-accent-green md:-left-section-x" />
+    <div key={note.id} id={`note-${note.id}`} className="flex scroll-mt-24 items-start py-10 first:pt-0">
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between text-sm text-neutral-400">
           <span>{formatRelativeTime(note.created_at, lang)}</span>
           <span>{formatReadingPosition(note, lang)}</span>
         </div>
-        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[20px]">
+        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[17px]">
           {note.content}
         </p>
       </div>
     </div>
   ))}
 </div>
+          </div>
 
           {/* Other recent books */}
 {otherRecentBooks.length > 0 && (
