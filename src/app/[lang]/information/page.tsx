@@ -47,12 +47,12 @@ export default async function InformationPage({ params }: PageProps<"/[lang]/inf
         </section>
       </div>
 
-      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-white">
+      <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-surface">
         {/* Journey & Beyond */}
         <section className="px-6 py-16 md:px-section-x">
           <div className="grid gap-6 md:grid-cols-[200px_1fr]">
-            <p className="text-2xl text-black">{info.journeyTitle}</p>
-            <div className="flex flex-col gap-4 text-neutral-600">
+            <p className="text-2xl text-ink">{info.journeyTitle}</p>
+            <div className="flex flex-col gap-4 text-ink-soft">
               {info.journey.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -60,20 +60,20 @@ export default async function InformationPage({ params }: PageProps<"/[lang]/inf
           </div>
 
           <div className="mt-12 grid gap-6 md:grid-cols-[200px_1fr]">
-            <p className="text-2xl text-black">{info.beyondTitle}</p>
-            <div className="flex flex-col gap-4 text-neutral-600">
+            <p className="text-2xl text-ink">{info.beyondTitle}</p>
+            <div className="flex flex-col gap-4 text-ink-soft">
               {info.beyond.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
             </div>
           </div>
 
-          <h2 className="mt-16 max-w-1xl text-2xl pl-56 leading-snug text-black md:text-[32px]">
+          <h2 className="mt-16 max-w-1xl text-2xl pl-56 leading-snug text-ink md:text-[32px]">
             {info.missionTitle}
           </h2>
           <div className="mt-6 flex pl-56 flex-col gap-4">
             {info.missionParagraphs.map((p, i) => (
-              <p key={i} className="max-w-2xl text-neutral-500">
+              <p key={i} className="max-w-2xl text-ink-muted">
                 {p}
               </p>
             ))}
@@ -89,16 +89,16 @@ export default async function InformationPage({ params }: PageProps<"/[lang]/inf
 
         {/* Skills */}
         <section className="px-6  py-16 md:px-section-x">
-          <h2 className="max-w-1xl pl-56 text-2xl leading-snug text-black md:text-[32px]">
+          <h2 className="max-w-1xl pl-56 text-2xl leading-snug text-ink md:text-[32px]">
             {info.skillsTitle}
           </h2>
 
           <div className="mt-12 flex flex-col gap-12">
             {skillCategories.map((skill, i) => (
               <div key={skill.title} className="grid gap-6 md:grid-cols-[200px_1fr]">
-                <p className="text-2xl text-black">{skill.title}</p>
+                <p className="text-2xl text-ink">{skill.title}</p>
                 <div>
-                  <p className="max-w-2xl text-neutral-600">{info.skills[i] ?? skill.description}</p>
+                  <p className="max-w-2xl text-ink-soft">{info.skills[i] ?? skill.description}</p>
                   <div className="mt-4 flex flex-wrap gap-3">
                     {skill.tags.map((tag) => (
                       <SkillTag key={tag} label={tag} />

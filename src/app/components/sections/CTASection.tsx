@@ -31,10 +31,10 @@ export default function CTASection({ lang }: { lang: Lang }) {
 
         {/* Text and buttons */}
         <div className="relative z-10 flex flex-col justify-center gap-6 p-8 md:px-16 md:py-[52px]">
-          <h3 className="max-w-md text-2xl leading-snug text-black md:text-[26px] md:leading-[40px]">
+          <h3 className="max-w-md text-2xl leading-snug text-on-light md:text-[26px] md:leading-[40px]">
             {t.cta.title}
           </h3>
-          <p className="max-w-md text-sm leading-relaxed text-black/80">
+          <p className="max-w-md text-sm leading-relaxed text-on-light/80">
             {t.cta.body}
           </p>
           <div className="flex gap-2">

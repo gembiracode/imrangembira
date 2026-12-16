@@ -15,13 +15,13 @@ export default function BlogListItem({
   return (
     <Link
       href={localePath(lang, `/writing/${slug}`)}
-      className="group flex items-center justify-between gap-8 border-b border-neutral-200 py-8 first:pt-0 last:border-none"
+      className="group flex items-center justify-between gap-8 border-b border-line py-8 first:pt-0 last:border-none"
     >
       <div className="flex-1">
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-ink-muted">
           {category} <span className="mx-1">|</span> {published_at}
         </p>
-        <h3 className="mt-2 text-xl leading-snug text-black transition-colors duration-200 group-hover:text-primary md:text-2xl">
+        <h3 className="mt-2 text-xl leading-snug text-ink transition-colors duration-200 group-hover:text-primary md:text-2xl">
           {title}
         </h3>
         <p className="mt-2 line-clamp-2 max-w-lg text-sm leading-relaxed text-muted">

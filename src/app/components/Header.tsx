@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sun, Moon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks } from "@/app/data/content";
 import { barePath, localePath, type Dictionary, type Lang } from "@/app/i18n";
+import ThemeMenu from "@/app/components/ThemeMenu";
 
 const SHRINK_THRESHOLD = 20;   // kapan header mulai mengecil
 const HIDE_THRESHOLD = 300;    // kapan header baru boleh hilang saat scroll ke bawah
@@ -30,20 +30,6 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
 
-  const [isDark, setIsDark] = useState(false);
-
-  // Baca preferensi tema tersimpan saat komponen pertama kali mount
-  useEffect(() => {
-    const saved = localStorage.getItem("theme");
-    if (saved === "dark") setIsDark(true);
-  }, []);
-
-  // Terapkan class "dark" ke <html> setiap kali isDark berubah, lalu simpan pilihannya
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", isDark);
-    localStorage.setItem("theme", isDark ? "dark" : "light");
-  }, [isDark]);
-
   useEffect(() => {
     const handleScroll = () => {
       const currentY = window.scrollY;
@@ -65,8 +51,6 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const toggleTheme = () => setIsDark((prev) => !prev);
-
   return (
     <>
       <div className="h-[72px]" />
@@ -77,7 +61,7 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
         }`}
       >
         <header
-          className={`flex w-full items-center justify-between bg-white transition-[max-width,margin,padding,border-radius,box-shadow] duration-300 ease-out ${
+          className={`flex w-full items-center justify-between bg-surface transition-[max-width,margin,padding,border-radius,box-shadow] duration-300 ease-out ${
             scrolled
               ? "mt-4 max-w-[888px] rounded-full px-6 py-3 shadow-[0px_6px_20px_rgba(79,107,134,0.2)] md:px-12"
               : "mt-0 max-w-full rounded-none px-6 py-4 shadow-[0px_6px_20px_rgba(79,107,134,0)] md:px-12"
@@ -90,7 +74,7 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
               width={77}
               height={32}
               priority
-              className={`h-auto transition-[width] duration-300 ease-out ${
+              className={`h-auto transition-[width] duration-300 ease-out dark:[filter:brightness(0)_invert(1)] ${
                 scrolled ? "w-16" : "w-[77px]"
               }`}
             />
@@ -108,8 +92,8 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
                     scrolled ? "px-3 py-2" : "px-4 py-3"
                   } ${
                     isActive
-                      ? "font-medium text-black"
-                      : "text-neutral-600 hover:text-black"
+                      ? "font-medium text-ink"
+                      : "text-ink-soft hover:text-ink"
                   }`}
                 >
                   {nav[link.key]}
@@ -130,24 +114,8 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
               <Image src={flags[otherLang]} alt="" fill className="object-cover" />
             </Link>
 
-            {/* Theme toggle: light <-> dark */}
-            <button
-              onClick={toggleTheme}
-              aria-label={isDark ? labels.lightOn : labels.darkOn}
-              title={isDark ? labels.darkActive : labels.lightActive}
-              className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-neutral-500 transition-transform hover:scale-110 hover:text-black"
-            >
-              <span
-                key={isDark ? "dark" : "light"}
-                className="animate-in fade-in zoom-in flex items-center justify-center duration-200"
-              >
-                {isDark ? (
-                  <Sun size={20} strokeWidth={1.75} color="#FFD62C" />
-                ) : (
-                  <Moon size={20} strokeWidth={1.75} />
-                )}
-              </span>
-            </button>
+            {/* Theme menu: light / dark / follow device */}
+            <ThemeMenu labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} />
           </div>
         </header>
       </div>

@@ -16,7 +16,7 @@ export default function CategoryTabs({ categories, active, onChange }: Props) {
           className={`rounded-full px-4 py-2 text-sm transition-colors ${
             active === category
               ? "bg-primary/10 font-medium text-primary"
-              : "text-neutral-500 hover:text-black"
+              : "text-ink-muted hover:text-ink"
           }`}
         >
           {category}

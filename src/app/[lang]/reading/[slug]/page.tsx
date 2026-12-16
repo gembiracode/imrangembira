@@ -73,7 +73,7 @@ const otherRecentBooks = allBooks
   </div>
 </div>
 
-      <main className="mx-auto max-w-[1116px] rounded-b-frame bg-white">
+      <main className="mx-auto max-w-[1116px] rounded-b-frame bg-surface">
         <div className="px-6 py-16 md:px-section-x">
           {/* Notes list (20%) beside the notes (80%) */}
           <div className="grid gap-12 md:grid-cols-[1fr_4fr]">
@@ -88,19 +88,19 @@ const otherRecentBooks = allBooks
             </aside>
 
           {/* Reading notes */}
-<div className="flex min-w-0 flex-col divide-y divide-neutral-100">
+<div className="flex min-w-0 flex-col divide-y divide-line-soft">
   {book.reading_notes.length === 0 && (
-    <p className="py-6 text-sm text-neutral-500">{t.emptyNotes}</p>
+    <p className="py-6 text-sm text-ink-muted">{t.emptyNotes}</p>
   )}
 
   {book.reading_notes.map((note) => (
     <div key={note.id} id={`note-${note.id}`} className="flex scroll-mt-24 items-start py-10 first:pt-0">
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between text-sm text-neutral-400">
+        <div className="flex items-center justify-between text-sm text-ink-subtle">
           <span>{formatRelativeTime(note.created_at, lang)}</span>
           <span>{formatReadingPosition(note, lang)}</span>
         </div>
-        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-black md:text-[17px]">
+        <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-ink md:text-[17px]">
           {note.content}
         </p>
       </div>
@@ -111,8 +111,8 @@ const otherRecentBooks = allBooks
 
           {/* Other recent books */}
 {otherRecentBooks.length > 0 && (
-  <div className="mt-16 border-t border-neutral-100 pt-16">
-    <h2 className="text-2xl text-black md:text-[32px]">{t.title}</h2>
+  <div className="mt-16 border-t border-line-soft pt-16">
+    <h2 className="text-2xl text-ink md:text-[32px]">{t.title}</h2>
     <div className="mt-8 flex flex-wrap gap-6">
       {otherRecentBooks.map((otherBook) => (
         <Link key={otherBook.id} href={localePath(lang, `/reading/${otherBook.slug}`)} className="w-[274.67px]">
@@ -121,8 +121,8 @@ const otherRecentBooks = allBooks
             style={{
               width: "274.67px",
               height: "274.67px",
-              background: "#F5F9FD",
-              boxShadow: "0px 4px 0px #D6E4F2",
+              background: "var(--color-surface-2)",
+              boxShadow: "0px 4px 0px var(--color-surface-shadow)",
               borderRadius: "16px",
             }}
           >
@@ -132,8 +132,8 @@ const otherRecentBooks = allBooks
             />
           </div>
 
-          <p className="mt-4 text-lg font-medium text-black">{otherBook.title}</p>
-          <p className="mt-1 text-sm text-neutral-500">
+          <p className="mt-4 text-lg font-medium text-ink">{otherBook.title}</p>
+          <p className="mt-1 text-sm text-ink-muted">
             {otherBook.author?.name ?? t.noAuthor} <span className="mx-1">|</span>{" "}
             {getBookStatus(otherBook, lang)}
           </p>

@@ -55,11 +55,11 @@ export default function ShareButtons({ title, labels }: { title: string; labels:
   }
 
   const iconButtonClass =
-    "flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-black transition-colors hover:bg-neutral-200";
+    "flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-ink transition-colors hover:bg-line";
 
   return (
     <div>
-      <p className="text-sm font-semibold text-black">{labels.share}</p>
+      <p className="text-sm font-semibold text-ink">{labels.share}</p>
       <div className="mt-3 flex items-center gap-3">
         <a
           href={twitterHref}

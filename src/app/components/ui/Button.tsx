@@ -21,7 +21,7 @@ export default function Button({
   const styles =
     variant === "primary"
       ? "bg-primary text-white"
-      : "border border-border bg-white text-black hover:bg-neutral-50";
+      : "border border-border bg-surface text-ink hover:bg-surface-2";
 
   const className = `${base} ${styles}`;
 

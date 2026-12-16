@@ -30,7 +30,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     // reducedMotion="user": animations turn off when the visitor's device asks for less motion.
     <MotionConfig reducedMotion="user">
     <SmoothScroll />
-    <main className="mx-auto max-w-[1116px] overflow-hidden bg-white">
+    <main className="mx-auto max-w-[1116px] overflow-hidden bg-surface">
       <HeroSection lang={lang} />
       <Reveal>
         <StatsSection lang={lang} />
