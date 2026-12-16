@@ -34,6 +34,10 @@ export async function fetchDocHtml(docUrl: string | null | undefined): Promise<s
     const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
     html = body ? body[1] : html;
 
+    // Google wraps each picture in a sizing <span>. Unwrap it, so the picture counts as
+    // content of its paragraph and the paragraph is not dropped as empty below.
+    html = html.replace(/<span[^>]*>\s*(<img[^>]*>)\s*<\/span>/gi, "$1");
+
     // Google exports bold/italic as styled spans: keep them as real tags.
     html = html
       .replace(/<span[^>]*style="[^"]*font-weight:\s*700[^"]*"[^>]*>([\s\S]*?)<\/span>/gi, "<strong>$1</strong>")
