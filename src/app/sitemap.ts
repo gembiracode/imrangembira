@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/writing", priority: 0.8 },
     { path: "/reading", priority: 0.6 },
     { path: "/information", priority: 0.7 },
+    { path: "/pricing", priority: 0.7 },
     ...works.map((w) => ({ path: `/works/${w.slug}`, priority: 0.7 })),
     ...posts.map((p) => ({ path: `/writing/${p.slug}`, lastModified: p.updated_at, priority: 0.7 })),
     ...books.map((b) => ({ path: `/reading/${b.slug}`, priority: 0.5 })),

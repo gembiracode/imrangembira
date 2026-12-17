@@ -3,6 +3,7 @@ export const navLinks = [
   { key: "works", href: "/works" },
   { key: "reading", href: "/reading" },
   { key: "writing", href: "/writing" },
+  { key: "pricing", href: "/pricing" },
   { key: "information", href: "/information" },
 ] as const;
 
