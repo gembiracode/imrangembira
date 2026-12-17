@@ -23,7 +23,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
 
   return (
     <main className="mx-auto max-w-[1116px] overflow-hidden rounded-b-frame bg-surface">
-      <section className="px-5 pb-20 pt-16 md:px-16 md:pt-[72px]">
+      <section className="px-6 pb-20 pt-16 md:px-section-x md:pt-[72px]">
         <div className="flex flex-col items-center gap-4 text-center">
           <h1 className="text-3xl leading-tight text-ink md:text-[38px] md:leading-[48px]">{p.title}</h1>
           <p className="max-w-xl leading-relaxed text-ink-soft">
@@ -39,7 +39,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
         />
       </section>
 
-      <section className="flex flex-wrap gap-12 px-5 pb-20 md:px-16">
+      <section className="flex flex-wrap gap-12 px-6 pb-20 md:px-section-x">
         <div className="min-w-0 flex-[1_1_360px]">
           <h2 className="mb-4 text-2xl text-ink">{p.extrasTitle}</h2>
           <div className="divide-y divide-divider">
@@ -61,7 +61,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
         </div>
       </section>
 
-      <section className="px-5 pb-20 md:px-16">
+      <section className="px-6 pb-20 md:px-section-x">
         <div className="relative isolate flex flex-col overflow-hidden rounded-card bg-accent-green shadow-[0px_8px_0px_#63D908] md:flex-row">
           <div className="pointer-events-none absolute -right-10 -top-16 z-0 h-[380px] w-[380px] select-none opacity-40 md:h-[460px] md:w-[460px]">
             <Image src="/images/super-graphic.svg" alt="" aria-hidden fill className="object-contain" />
