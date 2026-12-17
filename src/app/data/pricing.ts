@@ -46,14 +46,11 @@ const id: PricingContent = {
     {
       id: "student",
       label: "Mahasiswa",
-      footnote: "Tidak menerima pembuatan skripsi atau tugas yang dikumpulkan sebagai karya sendiri. Untuk itu tersedia sesi pendampingan.",
       cards: [
-        { name: "Web portofolio", headline: "Siap melamar kerja", sub: "Tampilkan dirimu dalam satu link.", price: "300–600 rb",
-          features: ["1 halaman, responsif", "Foto, bio, dan skill", "Link ke CV dan media sosial", "SEO dasar", "Revisi 2x"], note: "Domain ditanggung klien." },
-        { name: "Landing page acara", featured: true, headline: "Acara lebih ramai", sub: "Untuk acara kampus dan organisasi.", price: "500 rb – 1 jt",
-          features: ["1 halaman acara", "Form pendaftaran ke Google Sheet", "Jadwal dan lokasi di Google Maps", "Tombol WhatsApp panitia", "Revisi 2x"], note: "Domain ditanggung klien." },
-        { name: "Prototype lomba", headline: "Siap dipresentasikan", sub: "Untuk lomba dan ide startup.", price: "750 rb – 1,5 jt",
-          features: ["Prototype HTML 5–8 layar", "Bisa diklik di HP dan laptop", "Desain UI siap presentasi", "Link untuk dibagikan ke juri", "Revisi 2x"], note: "Bukan untuk tugas akhir atau skripsi." },
+        { name: "Tugas kuliah", headline: "Tugas web beres", sub: "Website atau aplikasi web untuk tugas mata kuliah.", price: "500 rb – 1,5 jt",
+          features: ["Sesuai brief dari dosen", "Desain UI dan coding", "Database bila dibutuhkan", "Penjelasan alur dan kode supaya kamu paham", "Revisi 2x"], note: "Harga tergantung jumlah fitur dan tenggat." },
+        { name: "Personal website", featured: true, headline: "Siap lamar kerja", sub: "Satu link yang menampilkan dirimu ke perekrut.", price: "300–600 rb",
+          features: ["1 halaman, responsif", "Foto, bio, dan skill", "Portofolio atau pengalaman", "Link ke CV dan LinkedIn", "SEO untuk nama kamu", "Revisi 2x"], note: "Domain ditanggung klien." },
       ],
     },
     {
@@ -119,14 +116,11 @@ const en: PricingContent = {
     {
       id: "student",
       label: "Students",
-      footnote: "I don't build theses or assignments to be submitted as your own work. Mentoring sessions are available for that.",
       cards: [
-        { name: "Portfolio site", headline: "Ready to apply for jobs", sub: "Show who you are in one link.", price: "300K–600K",
-          features: ["1 page, responsive", "Photo, bio and skills", "Links to your CV and socials", "Basic SEO", "2 revisions"], note: "Domain paid by the client." },
-        { name: "Event landing page", featured: true, headline: "Fill up your event", sub: "For campus events and organizations.", price: "500K–1M",
-          features: ["1 event page", "Registration form to Google Sheets", "Schedule and location on Google Maps", "WhatsApp button for the committee", "2 revisions"], note: "Domain paid by the client." },
-        { name: "Competition prototype", headline: "Ready to pitch", sub: "For competitions and startup ideas.", price: "750K–1.5M",
-          features: ["HTML prototype, 5–8 screens", "Clickable on phone and laptop", "UI design ready to present", "Shareable link for judges", "2 revisions"], note: "Not for final projects or theses." },
+        { name: "Coursework", headline: "Web assignment, done", sub: "A website or web app for a course assignment.", price: "500K–1.5M",
+          features: ["Built to your lecturer's brief", "UI design and code", "Database if needed", "Walkthrough of the flow and code so you understand it", "2 revisions"], note: "Price depends on the number of features and the deadline." },
+        { name: "Personal website", featured: true, headline: "Ready to apply for jobs", sub: "One link that shows recruiters who you are.", price: "300K–600K",
+          features: ["1 page, responsive", "Photo, bio and skills", "Portfolio or experience", "Links to your CV and LinkedIn", "SEO for your name", "2 revisions"], note: "Domain paid by the client." },
       ],
     },
     {
