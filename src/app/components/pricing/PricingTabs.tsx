@@ -7,7 +7,7 @@ import type { PricingGroup } from "@/app/data/pricing";
 type Props = {
   groups: PricingGroup[];
   defaultGroup: PricingGroup["id"];
-  labels: { tabs: string; unit: string; recommended: string; choose: string };
+  labels: { tabs: string; unit: string; recommended: string; choose: string; contactPrice: string; contactCta: string };
   waNumber: string;
   waTemplate: string;
 };
@@ -78,12 +78,18 @@ export default function PricingTabs({ groups, defaultGroup, labels, waNumber, wa
                 card.featured ? "bg-primary text-white" : "border border-border bg-surface text-ink hover:bg-surface-2"
               }`}
             >
-              {labels.choose}
+              {card.price ? labels.choose : labels.contactCta}
             </a>
             <p className="mt-6 flex flex-wrap items-baseline gap-1.5">
-              <span className="text-sm text-ink-soft">Rp</span>
-              <span className="whitespace-nowrap text-2xl font-medium tracking-tight text-ink">{card.price}</span>
-              <span className="text-[13px] text-ink-muted">{labels.unit}</span>
+              {card.price ? (
+                <>
+                  <span className="text-sm text-ink-soft">Rp</span>
+                  <span className="whitespace-nowrap text-2xl font-medium tracking-tight text-ink">{card.price}</span>
+                  <span className="text-[13px] text-ink-muted">{card.unit ?? labels.unit}</span>
+                </>
+              ) : (
+                <span className="text-2xl font-medium tracking-tight text-ink">{labels.contactPrice}</span>
+              )}
             </p>
             <ul className="mt-5 flex flex-1 flex-col gap-3">
               {card.features.map((f) => (
