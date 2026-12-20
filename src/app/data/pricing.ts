@@ -5,12 +5,15 @@ export type PricingCard = {
   name: string;
   headline: string;
   sub: string;
-  price: string;
+  // null = no fixed price: the card shows the "contact" label instead.
+  price: string | null;
+  // Overrides the default unit ("one-time"), e.g. "per hour".
+  unit?: string;
   features: string[];
   note: string;
   featured?: boolean;
 };
-export type PricingGroup = { id: "student" | "umkm" | "kol"; label: string; cards: PricingCard[]; footnote?: string };
+export type PricingGroup = { id: "personal" | "business" | "agency"; label: string; cards: PricingCard[]; footnote?: string };
 
 type PricingContent = {
   title: string;
@@ -19,6 +22,8 @@ type PricingContent = {
   unit: string;
   recommended: string;
   choose: string;
+  contactPrice: string;
+  contactCta: string;
   defaultGroup: PricingGroup["id"];
   groups: PricingGroup[];
   extrasTitle: string;
@@ -35,42 +40,50 @@ type PricingContent = {
 };
 
 const id: PricingContent = {
-  title: "Pilih paket website yang pas",
-  intro: ["Dikerjakan langsung oleh", ", dari desain, coding, sampai online."],
+  title: "Pilih paket yang pas",
+  intro: ["Dikerjakan langsung oleh", ", dari desain, coding, sampai online. Untuk perorangan, usaha, dan agensi."],
   tabsLabel: "Jenis klien",
   unit: "sekali bayar",
   recommended: "Rekomendasi",
   choose: "Pilih paket ini",
-  defaultGroup: "umkm",
+  contactPrice: "Hubungi kami",
+  contactCta: "Konsultasi dulu",
+  defaultGroup: "personal",
   groups: [
     {
-      id: "student",
-      label: "Mahasiswa",
+      id: "personal",
+      label: "Personal",
       cards: [
-        { name: "Tugas kuliah", headline: "Tugas web beres", sub: "Website atau aplikasi web untuk tugas mata kuliah.", price: "500 rb – 1,5 jt",
-          features: ["Sesuai brief dari dosen", "Desain UI dan coding", "Database bila dibutuhkan", "Penjelasan alur dan kode supaya kamu paham", "Revisi 2x"], note: "Harga tergantung jumlah fitur dan tenggat." },
-        { name: "Personal website", featured: true, headline: "Siap lamar kerja", sub: "Satu link yang menampilkan dirimu ke perekrut.", price: "300–600 rb",
-          features: ["1 halaman, responsif", "Foto, bio, dan skill", "Portofolio atau pengalaman", "Link ke CV dan LinkedIn", "SEO untuk nama kamu", "Revisi 2x"], note: "Domain ditanggung klien." },
+        { name: "Awareness Personal Web", headline: "Mudah ditemukan", sub: "Satu halaman supaya orang kenal kamu dan tahu cara menghubungi.", price: "300–600 rb",
+          features: ["1 halaman, responsif", "Profil singkat dan foto", "Semua link media sosial", "Tombol kontak", "SEO untuk nama kamu", "Revisi 2x"], note: "Domain ditanggung klien." },
+        { name: "Personal Web Branding", featured: true, headline: "Bangun nama kamu", sub: "Untuk profesional, kreator, dan KOL yang ingin dilirik klien atau brand.", price: "1,5–3 jt",
+          features: ["Beberapa halaman", "Portofolio atau galeri konten", "Media kit dan tarif kerja sama", "Blog atau newsletter", "Angka dan isi diupdate lewat Google Sheet", "Revisi 2x"], note: "Domain ditanggung klien." },
+        { name: "Student Starter", headline: "Siap lamar kerja", sub: "Personal website pertama untuk mahasiswa dan fresh graduate.", price: "250–500 rb",
+          features: ["1 halaman, responsif", "Foto, bio, dan skill", "Portofolio atau pengalaman", "Link ke CV dan LinkedIn", "Revisi 2x"], note: "Domain ditanggung klien." },
       ],
     },
     {
-      id: "umkm",
-      label: "UMKM",
+      id: "business",
+      label: "Small Business",
       cards: [
-        { name: "Landing page usaha", headline: "Mudah ditemukan", sub: "Satu halaman untuk dikenal pelanggan baru.", price: "750 rb – 1,5 jt",
+        { name: "Standard", headline: "Landing page usaha", sub: "Satu halaman untuk dikenal pelanggan baru.", price: "750 rb – 1,5 jt",
           features: ["1 halaman, responsif", "Tombol chat WhatsApp", "Google Maps dan jam buka", "SEO dasar agar muncul di Google", "Revisi 2x"], note: "Domain ditanggung klien." },
-        { name: "Company profile", featured: true, headline: "Terlihat profesional", sub: "Website lengkap yang isinya bisa kamu ubah sendiri.", price: "1,5–3 jt",
-          features: ["3–5 halaman", "Isi diubah sendiri lewat Google Sheet", "Galeri atau portofolio", "Form kontak", "SEO dasar", "Revisi 2x"], note: "Domain ditanggung klien." },
+        { name: "End-to-end Starter", featured: true, headline: "Dari desain sampai online", sub: "Website usaha beberapa halaman yang isinya bisa kamu ubah sendiri.", price: "1,5–3 jt",
+          features: ["3–5 halaman", "Desain UI dan coding", "Isi diubah sendiri lewat Google Sheet", "Form kontak", "SEO dasar", "Dipasang sampai online", "Revisi 2x"], note: "Belum termasuk domain dan backend." },
+        { name: "SaaS", headline: "Produk digital berlangganan", sub: "Aplikasi web dengan akun pengguna dan sistem yang lebih besar.", price: null,
+          features: ["Diskusi kebutuhan dan alur", "Desain UI/UX", "Frontend dan backend", "Dikerjakan bertahap"], note: "Harga menyesuaikan lingkup setelah konsultasi." },
       ],
     },
     {
-      id: "kol",
-      label: "Influencer & KOL",
+      id: "agency",
+      label: "Digital Agency",
       cards: [
-        { name: "Link-in-bio", headline: "Satu link untuk semua", sub: "Pengganti link-in-bio dengan gaya sendiri.", price: "400–800 rb",
-          features: ["Semua link dalam 1 halaman", "Warna dan gaya sesuai personal brand", "Pakai domain sendiri", "Revisi 2x"], note: "Domain ditanggung klien." },
-        { name: "Media kit online", featured: true, headline: "Dilirik brand", sub: "Media kit yang bisa dikirim lewat satu link.", price: "1,5–3 jt",
-          features: ["Profil dan foto", "Followers dan engagement per platform", "Data audiens", "Brand partner dan contoh konten", "Tarif kerja sama", "Form booking", "Angka diupdate lewat Google Sheet"], note: "Angka diambil dari insight akun klien." },
+        { name: "Proposal Phase", headline: "Bantu menang pitching", sub: "Visual cepat untuk proposal ke klien agensi.", price: "300–700 rb", unit: "per pitch",
+          features: ["Mockup 1–3 layar utama", "Atau 1 prototype HTML sederhana", "Selesai 1–2 hari", "Revisi 1x"], note: "Layar tambahan dihitung terpisah." },
+        { name: "UX Audit", featured: true, headline: "Temukan yang bikin user bingung", sub: "Review produk yang sudah berjalan, lengkap dengan rekomendasi.", price: "3–8 jt", unit: "per produk",
+          features: ["Review alur utama", "Masalah usability per layar", "Kondisi khusus yang terlewat", "Rekomendasi perbaikan", "Laporan siap dibagikan ke tim"], note: "Harga tergantung jumlah alur yang direview." },
+        { name: "Consultant", headline: "Tambahan tenaga desain", sub: "Bantuan desain dan design engineering saat tim sedang penuh.", price: "200–350 rb", unit: "per jam",
+          features: ["UI/UX dan design system", "Prototype dan frontend", "Review desain tim", "Bisa per jam atau kontrak bulanan"], note: "Minimal jam kerja disepakati di awal." },
       ],
     },
   ],
@@ -85,7 +98,7 @@ const id: PricingContent = {
   termsTitle: "Ketentuan",
   terms: [
     "DP 50% di awal, pelunasan saat serah terima. Di bawah Rp 1 jt: bayar penuh di awal.",
-    "Revisi 2x per paket. Di luar lingkup paket dihitung sebagai tambahan.",
+    "Jumlah revisi sesuai paket. Di luar lingkup paket dihitung sebagai tambahan.",
     "Domain, hosting, dan layanan berbayar lain ditanggung klien.",
     "Hosting dan database gratis punya batasan; dijelaskan sebelum mulai.",
     "Garansi perbaikan bug 14 hari setelah serah terima.",
@@ -99,42 +112,50 @@ const id: PricingContent = {
 };
 
 const en: PricingContent = {
-  title: "Pick the website package that fits",
-  intro: ["Built by", " himself, from design and code to going live."],
+  title: "Pick the package that fits",
+  intro: ["Built by", " himself, from design and code to going live. For individuals, businesses and agencies."],
   tabsLabel: "Client type",
   unit: "one-time",
   recommended: "Recommended",
   choose: "Choose this package",
-  defaultGroup: "umkm",
+  contactPrice: "Contact us",
+  contactCta: "Talk to me first",
+  defaultGroup: "personal",
   groups: [
     {
-      id: "student",
-      label: "Students",
+      id: "personal",
+      label: "Personal",
       cards: [
-        { name: "Coursework", headline: "Web assignment, done", sub: "A website or web app for a course assignment.", price: "500K–1.5M",
-          features: ["Built to your lecturer's brief", "UI design and code", "Database if needed", "Walkthrough of the flow and code so you understand it", "2 revisions"], note: "Price depends on the number of features and the deadline." },
-        { name: "Personal website", featured: true, headline: "Ready to apply for jobs", sub: "One link that shows recruiters who you are.", price: "300K–600K",
-          features: ["1 page, responsive", "Photo, bio and skills", "Portfolio or experience", "Links to your CV and LinkedIn", "SEO for your name", "2 revisions"], note: "Domain paid by the client." },
+        { name: "Awareness Personal Web", headline: "Easy to find", sub: "One page so people know you and how to reach you.", price: "300K–600K",
+          features: ["1 page, responsive", "Short profile and photo", "All your social links", "Contact button", "SEO for your name", "2 revisions"], note: "Domain paid by the client." },
+        { name: "Personal Web Branding", featured: true, headline: "Build your name", sub: "For professionals, creators and KOLs who want clients or brands to notice them.", price: "1.5M–3M",
+          features: ["Multiple pages", "Portfolio or content gallery", "Media kit and collaboration rates", "Blog or newsletter", "Numbers and content updated in Google Sheets", "2 revisions"], note: "Domain paid by the client." },
+        { name: "Student Starter", headline: "Ready to apply for jobs", sub: "A first personal website for students and fresh graduates.", price: "250K–500K",
+          features: ["1 page, responsive", "Photo, bio and skills", "Portfolio or experience", "Links to your CV and LinkedIn", "2 revisions"], note: "Domain paid by the client." },
       ],
     },
     {
-      id: "umkm",
-      label: "Small business",
+      id: "business",
+      label: "Small Business",
       cards: [
-        { name: "Business landing page", headline: "Easy to find", sub: "One page that introduces you to new customers.", price: "750K–1.5M",
+        { name: "Standard", headline: "Business landing page", sub: "One page that introduces you to new customers.", price: "750K–1.5M",
           features: ["1 page, responsive", "WhatsApp chat button", "Google Maps and opening hours", "Basic SEO to show up on Google", "2 revisions"], note: "Domain paid by the client." },
-        { name: "Company profile", featured: true, headline: "Look professional", sub: "A complete website you can update yourself.", price: "1.5M–3M",
-          features: ["3–5 pages", "Update content yourself in Google Sheets", "Gallery or portfolio", "Contact form", "Basic SEO", "2 revisions"], note: "Domain paid by the client." },
+        { name: "End-to-end Starter", featured: true, headline: "From design to live", sub: "A multi-page business website you can update yourself.", price: "1.5M–3M",
+          features: ["3–5 pages", "UI design and code", "Update content yourself in Google Sheets", "Contact form", "Basic SEO", "Deployed and live", "2 revisions"], note: "Domain and backend not included." },
+        { name: "SaaS", headline: "A subscription product", sub: "A web app with user accounts and a bigger system.", price: null,
+          features: ["Requirements and flow discussion", "UI/UX design", "Frontend and backend", "Built in stages"], note: "Price depends on scope, after a consultation." },
       ],
     },
     {
-      id: "kol",
-      label: "Influencers & KOLs",
+      id: "agency",
+      label: "Digital Agency",
       cards: [
-        { name: "Link-in-bio", headline: "One link for everything", sub: "A link-in-bio page in your own style.", price: "400K–800K",
-          features: ["All your links on 1 page", "Colors and style that match your brand", "Your own domain", "2 revisions"], note: "Domain paid by the client." },
-        { name: "Online media kit", featured: true, headline: "Get noticed by brands", sub: "A media kit you can send as one link.", price: "1.5M–3M",
-          features: ["Profile and photos", "Followers and engagement per platform", "Audience data", "Brand partners and sample content", "Collaboration rates", "Booking form", "Numbers updated in Google Sheets"], note: "Numbers come from the client's account insights." },
+        { name: "Proposal Phase", headline: "Help win the pitch", sub: "Fast visuals for your agency's client proposals.", price: "300K–700K", unit: "per pitch",
+          features: ["Mockups of 1–3 key screens", "Or 1 simple HTML prototype", "Done in 1–2 days", "1 revision"], note: "Extra screens are charged separately." },
+        { name: "UX Audit", featured: true, headline: "Find what confuses users", sub: "A review of a live product, with recommendations.", price: "3M–8M", unit: "per product",
+          features: ["Review of the main flows", "Usability issues per screen", "Missed edge cases", "Improvement recommendations", "A report ready to share with the team"], note: "Price depends on the number of flows reviewed." },
+        { name: "Consultant", headline: "Extra design hands", sub: "Design and design engineering help when your team is full.", price: "200K–350K", unit: "per hour",
+          features: ["UI/UX and design systems", "Prototypes and frontend", "Design reviews for your team", "Hourly or monthly contract"], note: "Minimum hours agreed up front." },
       ],
     },
   ],
@@ -149,7 +170,7 @@ const en: PricingContent = {
   termsTitle: "Terms",
   terms: [
     "50% down payment, the rest on handover. Under Rp 1M: paid in full up front.",
-    "2 revisions per package. Anything outside the package is charged as an add-on.",
+    "Revisions as listed in each package. Anything outside the package is charged as an add-on.",
     "Domain, hosting and other paid services are paid by the client.",
     "Free hosting and databases have limits; explained before we start.",
     "14-day bug-fix guarantee after handover.",

@@ -33,7 +33,7 @@ export default async function PricingPage({ params }: PageProps<"/[lang]/pricing
         <PricingTabs
           groups={p.groups}
           defaultGroup={p.defaultGroup}
-          labels={{ tabs: p.tabsLabel, unit: p.unit, recommended: p.recommended, choose: p.choose }}
+          labels={{ tabs: p.tabsLabel, unit: p.unit, recommended: p.recommended, choose: p.choose, contactPrice: p.contactPrice, contactCta: p.contactCta }}
           waNumber={waNumber}
           waTemplate={p.waPackage}
         />
