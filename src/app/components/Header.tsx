@@ -7,15 +7,10 @@ import { usePathname } from "next/navigation";
 import { navLinks } from "@/app/data/content";
 import { barePath, localePath, type Dictionary, type Lang } from "@/app/i18n";
 import ThemeMenu from "@/app/components/ThemeMenu";
+import LanguageMenu from "@/app/components/LanguageMenu";
 
 const SHRINK_THRESHOLD = 20;   // kapan header mulai mengecil
 const HIDE_THRESHOLD = 300;    // kapan header baru boleh hilang saat scroll ke bawah
-
-// The button shows the flag of the language it switches to.
-const flags = {
-  id: "/images/icons/flag/indo.svg",
-  en: "/images/icons/flag/eng.svg",
-} as const;
 
 type HeaderProps = {
   lang: Lang;
@@ -25,7 +20,6 @@ type HeaderProps = {
 
 export default function Header({ lang, nav, labels }: HeaderProps) {
   const pathname = barePath(usePathname());
-  const otherLang: Lang = lang === "id" ? "en" : "id";
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -103,16 +97,8 @@ export default function Header({ lang, nav, labels }: HeaderProps) {
           </nav>
 
           <div className="flex flex-shrink-0 items-center gap-3">
-            {/* Language switch: opens the same page in the other language */}
-            <Link
-              href={localePath(otherLang, pathname)}
-              hrefLang={otherLang}
-              aria-label={labels.switchTo}
-              title={labels.switchTo}
-              className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full transition-transform hover:scale-110"
-            >
-              <Image src={flags[otherLang]} alt="" fill className="object-cover" />
-            </Link>
+            {/* Language menu: English, Indonesian, Malay */}
+            <LanguageMenu lang={lang} path={pathname} label={labels.switchTo} />
 
             {/* Theme menu: light / dark / follow device */}
             <ThemeMenu labels={{ theme: labels.theme, light: labels.light, dark: labels.dark, system: labels.system }} />

@@ -1,5 +1,5 @@
-// Languages of the site. English lives at "/", Indonesian at "/id".
-export const locales = ["en", "id"] as const;
+// Languages of the site. English lives at "/", Indonesian at "/id", Malay at "/ms".
+export const locales = ["en", "id", "ms"] as const;
 export type Lang = (typeof locales)[number];
 export const defaultLang: Lang = "en";
 
@@ -16,16 +16,24 @@ export function localePath(lang: Lang, path: string): string {
 // Path without its language prefix: "/id/works" → "/works", "/en/works" → "/works".
 // (On English pages the router may report the internal "/en/..." path.)
 export function barePath(pathname: string): string {
-  return pathname.replace(/^\/(en|id)(?=\/|$)/, "") || "/";
+  return pathname.replace(/^\/(en|id|ms)(?=\/|$)/, "") || "/";
 }
 
 // Text from a sheet row in the requested language. Indonesian lives in "<key>_id" columns,
 // English in the plain column; each falls back to the other when it's empty.
+// Malay uses "<key>_ms" columns when the sheet has them, otherwise the English text.
 export function pick(row: Record<string, string>, key: string, lang: Lang): string {
   const en = (row[key] ?? "").trim();
   const id = (row[`${key}_id`] ?? "").trim();
+  if (lang === "ms") return (row[`${key}_ms`] ?? "").trim() || en || id;
   return lang === "id" ? id || en : en || id;
 }
+
+// Locale codes for dates and link previews.
+export const dateLocale: Record<Lang, string> = { en: "en-US", id: "id-ID", ms: "ms-MY" };
+export const ogLocale: Record<Lang, string> = { en: "en_US", id: "id_ID", ms: "ms_MY" };
+// Name of each language, written in that language (for the language menu).
+export const languageNames: Record<Lang, string> = { en: "English", id: "Bahasa Indonesia", ms: "Bahasa Melayu" };
 
 export const dictionaries = {
   en: {
@@ -44,7 +52,7 @@ export const dictionaries = {
     },
     nav: { works: "Works", reading: "Reading", writing: "Writing", pricing: "Pricing", information: "Information" },
     header: {
-      switchTo: "Baca dalam Bahasa Indonesia",
+      switchTo: "Language",
       theme: "Theme",
       light: "Light",
       dark: "Dark",
@@ -172,7 +180,7 @@ export const dictionaries = {
     },
     nav: { works: "Karya", reading: "Bacaan", writing: "Tulisan", pricing: "Harga", information: "Tentang" },
     header: {
-      switchTo: "Read in English",
+      switchTo: "Bahasa",
       theme: "Tema",
       light: "Terang",
       dark: "Gelap",
@@ -284,12 +292,141 @@ export const dictionaries = {
       ],
     },
   },
+  ms: {
+    meta: {
+      title: "Ali Imran — AI Design Engineer",
+      description:
+        "Ali Imran ialah AI Design Engineer yang mereka bentuk di Figma dan membina frontend produk dengan kod dan AI. 5+ tahun, produk SaaS, LMS dan AI.",
+      works: "Hasil Kerja — Ali Imran",
+      reading: "Bacaan — Ali Imran",
+      writing: "Penulisan — Ali Imran",
+      information: "Tentang Saya — Ali Imran",
+      pricing: "Harga — Ali Imran",
+      workNotFound: "Projek tidak dijumpai",
+      bookNotFound: "Buku tidak dijumpai",
+      postNotFound: "Artikel tidak dijumpai",
+    },
+    nav: { works: "Hasil Kerja", reading: "Bacaan", writing: "Penulisan", pricing: "Harga", information: "Tentang Saya" },
+    header: {
+      switchTo: "Bahasa",
+      theme: "Tema",
+      light: "Cerah",
+      dark: "Gelap",
+      system: "Ikut peranti",
+    },
+    buttons: { getInTouch: "Hubungi Saya", downloadCv: "Muat Turun CV" },
+    hero: {
+      before: "Hai! Selamat datang ke laman peribadi saya.",
+      im: "Saya",
+      after: "— seorang AI Design Engineer yang mereka bentuk di Figma dan menghasilkan produk dengan kod dan AI. Gembira berkenalan dengan anda.",
+    },
+    stats: {
+      title: "Kenapa mereka begitu yakin dengan saya?",
+      body: "Kerana sepanjang lima tahun ini, saya kekal komited pada satu perkara: membantu produk dan pasukan yang saya sokong terus bergerak ke hadapan.",
+      years: (n: number) => `${n} Tahun`,
+      projects: (n: number) => `${n} Projek`,
+      clients: (n: number) => `${n} Klien`,
+      yearsText: "Berpengalaman menyokong produk dan pasukan untuk terus berkembang sepanjang lima tahun ini.",
+      projectsText: "Puluhan projek merentas industri, daripada syarikat besar hingga produk syarikat permulaan digital.",
+      clientsText: "Dipercayai oleh klien daripada pelbagai sektor untuk mereka bentuk pengalaman digital yang memberi impak.",
+    },
+    readingSection: { title: "Saya baru membaca ini dan merumuskannya di sini.", empty: "Belum ada buku." },
+    cta: {
+      title: "Ada idea yang ingin dibangunkan? Mari bincang tentang masa depan.",
+      body: "Kongsikan apa sahaja dengan saya. Kita mulakan dengan perbincangan santai dan jadikannya sesuatu yang bermakna untuk masa depan.",
+      photoAlt: "Foto Ali Imran",
+    },
+    quote:
+      "Saya bertekad menyebarkan kebaikan kepada semua orang melalui kata-kata dan karya saya, supaya kita dapat berkongsi kegembiraan bersama.",
+    footer: { tagline: "Let's step by stack", whatsappMessage: "Hai Imran, saya ingin berbual sebentar" },
+    works: {
+      title: "Hasil Kerja Pilihan",
+      empty: "Belum ada projek.",
+      back: "← Kembali ke Hasil Kerja",
+      preview: (title: string) => `Pratonton ${title}`,
+      objective: "Objektif",
+      challenge: "Cabaran",
+      solution: "Penyelesaian",
+      process: "Proses Pembangunan Kami",
+      viewProject: "Lihat projek",
+      weeks: (n: number) => `${n} minggu`,
+    },
+    reading: {
+      title: "Kali terakhir saya menemui ini!",
+      intro:
+        "Kerana sepanjang lima tahun ini, saya kekal komited pada satu perkara: membantu produk dan pasukan yang saya sokong terus bergerak ke hadapan.",
+      listTitle: "Saya suka berbincang tentang buku yang telah saya baca. Ini senarai semua ulasan yang pernah saya tulis, mengikut urutan masa:",
+      emptyBooks: "Belum ada buku.",
+      emptyNotes: "Belum ada catatan untuk buku ini.",
+      notesList: "Senarai Catatan",
+      noAuthor: "Penulis tidak diketahui",
+      finished: "Selesai",
+      notStarted: "Belum dimulakan",
+      page: "Halaman",
+      chapter: "Bab",
+      minutesAgo: (n: number) => `${n} minit lalu`,
+      hoursAgo: (n: number) => `${n} jam lalu`,
+      daysAgo: (n: number) => `${n} hari lalu`,
+      weeksAgo: (n: number) => `${n} minggu lalu`,
+      monthsAgo: (n: number) => `${n} bulan lalu`,
+    },
+    writing: {
+      all: "Semua Penulisan",
+      emptyCategory: "Belum ada artikel dalam kategori ini.",
+      by: "oleh Ali Imran",
+      minRead: (n: number) => `${n} minit bacaan`,
+      lastEdited: "Kali terakhir disunting:",
+      back: "← Kembali ke Penulisan",
+      inThisArticle: "Dalam Artikel Ini",
+      readMore: "Baca Lagi",
+      share: "Kongsi",
+      shareTo: (name: string) => `Kongsi ke ${name}`,
+      linkCopied: "Pautan disalin! Instagram tidak menyokong perkongsian dari web, jadi tampal pautan ini di bio atau story anda.",
+      photoBy: "Foto oleh",
+      on: "di",
+      prevSlide: "Slaid sebelumnya",
+      nextSlide: "Slaid seterusnya",
+      loadError: "Artikel ini tidak dapat dimuatkan sekarang. Sila cuba lagi nanti.",
+    },
+    information: {
+      greeting: "Hai, saya Ali Imran",
+      tagline: "Saya mereka bentuk, membina dan membentuk produk digital yang mengubah masalah rumit menjadi pengalaman yang mudah.",
+      journeyTitle: "Perjalanan",
+      journey: [
+        "Saya memulakan perjalanan dalam Reka Bentuk UI/UX, mempelajari cara orang berinteraksi dengan produk dan teknologi.",
+        "Dari tahun ke tahun, rasa ingin tahu saya melangkaui antara muka. Saya mula meneroka pembangunan, pangkalan data, proses perniagaan dan cara sesebuah produk sebenarnya berfungsi di sebalik skrin.",
+        "Hari ini, saya menggabungkan Product Design, Product Development dan AI untuk membina produk digital daripada idea hingga menjadi penyelesaian sebenar yang boleh digunakan.",
+      ],
+      beyondTitle: "Lebih Daripada Itu",
+      beyond: [
+        "Saya tidak melihat diri saya sekadar pereka atau pembangun.",
+        "Saya suka bergerak antara disiplin — memahami masalah perniagaan, membentuk produk, mereka bentuk pengalaman, membina teknologi dan memahami bagaimana semuanya berhubung.",
+        "Minat terbesar saya kini ialah SaaS: mencipta produk yang menyelesaikan masalah berulang, memudahkan aliran kerja yang rumit dan memberi nilai jangka panjang kepada perniagaan serta penggunanya.",
+      ],
+      missionTitle:
+        "Saya mahu mengubah proses, maklumat dan aliran kerja yang rumit menjadi produk yang terasa mudah dan intuitif.",
+      missionParagraphs: [
+        "Saya percaya produk terbaik terhasil apabila reka bentuk dan kejuruteraan bekerja bersama. Saya suka menjadi jambatan antara kedua-duanya.",
+        "Saya berminat membina produk yang bukan sahaja cantik, tetapi menyelesaikan masalah sebenar dan memudahkan kerja orang.",
+      ],
+      skillsTitle:
+        "Saya bekerja merentas reka bentuk, teknologi dan kreatif — membawa idea daripada konsep kepada sesuatu yang benar-benar boleh digunakan.",
+      skills: [
+        "Saya mereka bentuk ciri AI dan membinanya ke dalam produk sebenar. Dengan Claude Code, saya membawa reka bentuk dari Figma ke frontend produksi, supaya pasukan kejuruteraan boleh fokus pada backend dan produk dilancarkan lebih cepat.",
+        "Saya mereka bentuk produk digital dengan menggabungkan keperluan pengguna, matlamat perniagaan dan teknologi menjadi pengalaman yang jelas dan bermakna. Saya fokus mencipta antara muka yang intuitif, konsisten, boleh dikembangkan dan mudah digunakan.",
+        "Saya mengubah idea dan reka bentuk produk menjadi produk digital yang berfungsi. Saya suka bekerja merentas frontend, mudah alih, backend dan seni bina pangkalan data sambil menggunakan AI untuk mempercepat pembangunan, eksperimen dan iterasi.",
+        "Saya membina identiti visual dan bahan pemasaran yang memastikan jenama kekal konsisten di setiap titik sentuhan, daripada logo dan garis panduan hingga aset kempen dan media sosial.",
+        "Saya menghasilkan dan menyunting video produk serta kandungan media sosial, menggunakan gerakan dan penceritaan untuk menerangkan apa yang dilakukan sesebuah produk dan kenapa ia penting.",
+      ],
+    },
+  },
 };
 
 export type Dictionary = (typeof dictionaries)["en"];
 
 // Build fails if the Indonesian dictionary misses a key of the English one.
 dictionaries.id satisfies Dictionary;
+dictionaries.ms satisfies Dictionary;
 
 export function getDictionary(lang: Lang): Dictionary {
   return dictionaries[lang];

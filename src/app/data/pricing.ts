@@ -183,4 +183,5 @@ const en: PricingContent = {
   waGeneral: "Hi Imran, I'd like to ask about a website.",
 };
 
-export const pricingContent: Record<Lang, PricingContent> = { en, id };
+// Malay uses the English pricing text for now.
+export const pricingContent: Record<Lang, PricingContent> = { en, id, ms: en };
