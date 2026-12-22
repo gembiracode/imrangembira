@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { localePath, type Lang } from "@/app/i18n";
+import { localePath, locales, ogLocale, type Lang } from "@/app/i18n";
 
 type PageMetaInput = {
   lang: Lang;
@@ -33,15 +33,14 @@ export function pageMeta({ lang, path, title, description, image, type = "websit
     alternates: {
       canonical: url,
       languages: {
-        en: localePath("en", path),
-        id: localePath("id", path),
+        ...Object.fromEntries(locales.map((l) => [l, localePath(l, path)])),
         "x-default": localePath("en", path),
       },
     },
     openGraph:
       type === "article"
-        ? { type: "article", url, title, description: desc, siteName: "Ali Imran", locale: lang === "id" ? "id_ID" : "en_US", images, publishedTime }
-        : { type: "website", url, title, description: desc, siteName: "Ali Imran", locale: lang === "id" ? "id_ID" : "en_US", images },
+        ? { type: "article", url, title, description: desc, siteName: "Ali Imran", locale: ogLocale[lang], images, publishedTime }
+        : { type: "website", url, title, description: desc, siteName: "Ali Imran", locale: ogLocale[lang], images },
     twitter: {
       card: image ? "summary_large_image" : "summary",
       title,

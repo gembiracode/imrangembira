@@ -6,7 +6,7 @@ import { BookCoverOnly } from "@/app/components/ui/BookCard";
 import TableOfContents from "@/app/components/ui/TableOfContents";
 import { pageMeta } from "@/app/lib/seo";
 import { getBookColors } from "@/app/lib/book-color";
-import { defaultLang, getDictionary, hasLocale, localePath } from "@/app/i18n";
+import { defaultLang, getDictionary, hasLocale, localePath, dateLocale } from "@/app/i18n";
 
 // Re-read content from the Google Sheet at most every 5 minutes.
 export const revalidate = 300;
@@ -82,7 +82,7 @@ const otherRecentBooks = allBooks
                 title={t.notesList}
                 headings={book.reading_notes.map((note) => ({
                   id: `note-${note.id}`,
-                  text: `${formatReadingPosition(note, lang)} · ${new Date(note.created_at).toLocaleDateString(lang === "id" ? "id-ID" : "en-US", { day: "numeric", month: "short", year: "numeric" })}`,
+                  text: `${formatReadingPosition(note, lang)} · ${new Date(note.created_at).toLocaleDateString(dateLocale[lang], { day: "numeric", month: "short", year: "numeric" })}`,
                 }))}
               />
             </aside>

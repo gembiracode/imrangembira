@@ -1,3 +1,4 @@
+import { dateLocale, type Lang } from "@/app/i18n";
 export type Heading = { id: string; text: string };
 
 // Tambahkan id ke setiap <h2> di HTML konten, sekaligus kumpulkan daftarnya untuk Table of Contents
@@ -34,8 +35,8 @@ export function estimateReadingTime(html: string): number {
   return Math.max(Math.ceil(words / 200), 1);
 }
 
-export function formatDate(dateString: string, lang: "en" | "id"): string {
-  return new Date(dateString).toLocaleDateString(lang === "id" ? "id-ID" : "en-US", {
+export function formatDate(dateString: string, lang: Lang): string {
+  return new Date(dateString).toLocaleDateString(dateLocale[lang], {
     day: "numeric",
     month: "long",
     year: "numeric",
