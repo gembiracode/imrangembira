@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Fonts and logo read from disk by the story image route.
+  outputFileTracingIncludes: {
+    "/[lang]/reading/[slug]/story/[note]": ["./assets/fonts/**", "./public/images/main-logo.svg"],
+  },
   images: {
     remotePatterns: [
       {

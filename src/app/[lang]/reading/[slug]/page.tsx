@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getAllBooksWithNotes, getBookBySlug, getBookStatus, formatRelativeTime, formatReadingPosition } from "@/app/lib/reading";
 import { BookCoverOnly } from "@/app/components/ui/BookCard";
 import TableOfContents from "@/app/components/ui/TableOfContents";
+import ShareStoryButton from "@/app/components/ui/ShareStoryButton";
 import { pageMeta } from "@/app/lib/seo";
 import { getBookColors } from "@/app/lib/book-color";
 import { defaultLang, getDictionary, hasLocale, localePath, dateLocale } from "@/app/i18n";
@@ -103,6 +104,13 @@ const otherRecentBooks = allBooks
         <p className="mt-4 whitespace-pre-line font-body text-base leading-relaxed text-ink md:text-[17px]">
           {note.content}
         </p>
+        <div className="mt-6">
+          <ShareStoryButton
+            imageUrl={localePath(lang, `/reading/${book.slug}/story/${note.id.slice(`note-${book.slug}-`.length)}`)}
+            fileName={`${book.slug}-${note.id.slice(`note-${book.slug}-`.length)}.png`}
+            label={t.shareStory}
+          />
+        </div>
       </div>
     </div>
   ))}
